@@ -8,10 +8,12 @@ use Dashed\DashedCore\Classes\Locales;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Dashed\DashedEcommerceCore\Models\ProductCategory;
 
-class UpdateProductCategoriesInformationJob implements ShouldQueue
+// Unique until processing: every product save dispatches this job, one waiting copy is enough.
+class UpdateProductCategoriesInformationJob implements ShouldQueue, ShouldBeUniqueUntilProcessing
 {
     use Dispatchable;
     use InteractsWithQueue;
@@ -33,24 +35,31 @@ class UpdateProductCategoriesInformationJob implements ShouldQueue
      */
     public function handle(): void
     {
-        //Clear the cache
-        $productCategories = ProductCategory::all();
-        foreach ($productCategories as $productCategory) {
-            foreach (Locales::getLocalesArray() as $locale => $name) {
-                Cache::forget('product-category-url-' . $productCategory->id . '-' . $locale);
+        // Ids only and one category at a time: holding every category with its loaded relations ran out of memory.
+        $locales = array_keys(Locales::getLocalesArray());
+        $ids = ProductCategory::query()->pluck('id');
+
+        foreach ($ids as $id) {
+            foreach ($locales as $locale) {
+                Cache::forget('product-category-url-' . $id . '-' . $locale);
             }
-            Cache::forget('product-category-childs-' . $productCategory->id);
-            Cache::forget('product-category-first-childs-' . $productCategory->id);
-            Cache::forget('products-for-show-products-' . $productCategory->id);
+            Cache::forget('product-category-childs-' . $id);
+            Cache::forget('product-category-first-childs-' . $id);
+            Cache::forget('products-for-show-products-' . $id);
         }
 
-        //Warm the cache
-        foreach ($productCategories as $productCategory) {
-            foreach (Locales::getLocalesArray() as $locale => $name) {
-                $productCategory->getUrl($locale);
-                $productCategory->getChilds();
-                $productCategory->getFirstChilds();
+        // Warm the cache
+        foreach ($ids as $id) {
+            $productCategory = ProductCategory::find($id);
+            if (! $productCategory) {
+                continue;
             }
+            foreach ($locales as $locale) {
+                $productCategory->getUrl($locale);
+            }
+            $productCategory->getChilds();
+            $productCategory->getFirstChilds();
+            unset($productCategory);
         }
     }
 }

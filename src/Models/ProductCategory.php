@@ -147,12 +147,15 @@ class ProductCategory extends Model
         }
 
         return Cache::rememberForever('product-category-url-' . $this->id . '-' . $locale, function () use ($locale) {
-            if (! $this->childs->count()) {
-                if ($this->products->count() == 1) {
-                    return $this->products->first()->getUrl($locale);
-                } else {
-                    return $this->getProductsUrl($locale);
+            // Queries instead of the childs/products relations: loading every product of every category kept them
+            // all in memory and made UpdateProductCategoriesInformationJob run out of memory (Lovora, 49 categories).
+            if (! $this->childs()->exists()) {
+                $products = $this->products()->limit(2)->get();
+                if ($products->count() == 1) {
+                    return $products->first()->getUrl($locale);
                 }
+
+                return $this->getProductsUrl($locale);
             }
 
             return $this->getIndexUrl($locale);

@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.233.1 - 2026-11-29
+
+- `UpdateProductCategoriesInformationJob` liep op Lovora uit het geheugen (256 MB): `ProductCategory::getUrl()` laadde alle producten van elke categorie als relatie en de job hield alle categorieën vast. Nu queries (`childs()->exists()`, `products()->limit(2)`), de job werkt per categorie-id en is uniek tot hij draait. Zelfde URL's; job van +158 MB naar +0 MB en van 2,4 s naar 1,0 s.
+
 ## v4.233.0 - 2026-11-29
 
 - Checkout en proforma-checkout weigeren e-mailadressen op gereserveerde domeinen (example.com/.net/.org, *.test, *.invalid, ...) met de regel `NotReservedEmailDomain` uit dashed-core. Aanleiding: aanvalsaccounts op rechargehamster met @example.com. Vereist dashed-core ^4.130.
