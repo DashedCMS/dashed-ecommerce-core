@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.233.0 - 2026-11-29
+
+- Checkout en proforma-checkout weigeren e-mailadressen op gereserveerde domeinen (example.com/.net/.org, *.test, *.invalid, ...) met de regel `NotReservedEmailDomain` uit dashed-core. Aanleiding: aanvalsaccounts op rechargehamster met @example.com. Vereist dashed-core ^4.130.
+
 ## v4.232.5 - 2026-11-28
 
 - Open order products: the "Gegroepeerd per product" and "Gegroepeerd per productgroep" tabs failed on MariaDB with `1055 ... isn't in GROUP BY` (ONLY_FULL_GROUP_BY). MariaDB rejects a bare expression in the select even when the identical expression is in the GROUP BY (MySQL accepts it). The group key (and the product group id in `product_id`) are now selected as `MIN(...)`, which is the same value per group and valid on both.

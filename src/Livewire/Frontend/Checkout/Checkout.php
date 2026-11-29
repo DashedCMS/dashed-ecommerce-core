@@ -823,6 +823,7 @@ class Checkout extends Component
                 'required',
                 'email:rfc',
                 'max:255',
+                new \Dashed\DashedCore\Rules\NotReservedEmailDomain(),
             ],
             'password' => [
                 Rule::requiredIf(Customsetting::get('checkout_account') == 'required' && ! auth()->check()),

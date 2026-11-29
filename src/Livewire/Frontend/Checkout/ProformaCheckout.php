@@ -156,7 +156,7 @@ class ProformaCheckout extends Component
                 Rule::requiredIf($this->firstAndLastnameRequired == 1),
             ],
             'lastName' => ['required', 'max:255'],
-            'email' => ['required', 'email:rfc', 'max:255'],
+            'email' => ['required', 'email:rfc', 'max:255', new \Dashed\DashedCore\Rules\NotReservedEmailDomain()],
             'password' => [
                 Rule::requiredIf(Customsetting::get('checkout_account') == 'required' && ! Auth::check()),
                 'nullable',
