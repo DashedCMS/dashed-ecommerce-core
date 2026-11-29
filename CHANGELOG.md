@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.236.0 - 2026-11-29
+
+- Openstaande bestellingen werken binnen enkele seconden bij. Nieuwe orderteller `Support\Orders\OrderChanges` hoogt (na de commit) op bij elke wijziging aan een order, orderregel, orderlog, track & trace of verzendlabel (Veloyd/MyParcel). Mobiele API: `GET order-changes` (`{"version": "…"}`, recht `orders.read`) zodat de app alleen herlaadt als de teller verandert. CMS Openstaande bestellingen: elke 3 s een lichte check (`checkOrderChanges`) die zonder wijziging niets rendert; de tabel herlaadt alleen na een wijziging. De bestaande 30 s-poll blijft voor wie er kijkt.
+
 ## v4.235.1 - 2026-11-29
 
 - Factuurnummers: `Order::generateInvoiceId()` hoogt de teller `current_invoice_number` nu op onder een lock (`invoice-number:{site}`), leest hem daarbij vers uit de database (niet uit de per-proces-cache van een queue-worker) en slaat een nummer over dat al op een order staat. Orders die tegelijk betaald raakten (bijv. Bol-orders via parallelle Horizon-workers) kregen soms hetzelfde factuurnummer. Kreeg dezelfde order intussen al een nummer, dan blijft dat staan.

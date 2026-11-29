@@ -14,6 +14,7 @@ use Dashed\DashedEcommerceCore\Models\Product;
 use Dashed\DashedEcommerceCore\Models\OrderProduct;
 use Dashed\DashedEcommerceCore\Models\ProductGroup;
 use Dashed\DashedEcommerceCore\Support\SmartSearch;
+use Dashed\DashedEcommerceCore\Support\Orders\OrderChanges;
 use Dashed\DashedEcommerceCore\Support\Orders\OrderPresence;
 
 /**
@@ -49,6 +50,16 @@ class OpenOrderProductController extends Controller
         'in_out' => ['in_stock', 0],
         'out_out' => ['out_of_stock', 0],
     ];
+
+    /**
+     * Teller die verandert bij elke orderwijziging (zie OrderChanges). De app
+     * vraagt hem elke paar seconden op en herlaadt de lijst of het orderdetail
+     * alleen als de waarde anders is dan de vorige keer.
+     */
+    public function changes(): JsonResponse
+    {
+        return response()->json(['version' => (string) OrderChanges::version()]);
+    }
 
     public function index(Request $request): JsonResponse
     {

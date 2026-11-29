@@ -3,6 +3,8 @@
 namespace Dashed\DashedEcommerceCore\Filament\Resources\OpenOrderProducts\Pages;
 
 use Filament\Actions\Action;
+use Illuminate\Contracts\View\View;
+use Dashed\DashedEcommerceCore\Support\Orders\OrderChanges;
 use Filament\Support\Enums\Width;
 use Maatwebsite\Excel\Facades\Excel;
 use Filament\Resources\Pages\ListRecords;
@@ -20,6 +22,39 @@ class ListOpenOrderProducts extends ListRecords
     protected static string $resource = OpenOrderProductResource::class;
 
     protected Width|string|null $maxContentWidth = 'full';
+
+    /** Laatst geziene stand van de orderteller (OrderChanges); verandert hij, dan herlaadt de tabel. */
+    public string $orderChangesVersion = '';
+
+    public function mount(): void
+    {
+        parent::mount();
+
+        $this->orderChangesVersion = (string) OrderChanges::version();
+    }
+
+    /**
+     * Elke 3 s via wire:poll in de footer. Zonder wijziging slaat Livewire het
+     * renderen over, dus de zware tabelquery draait alleen als er echt iets veranderd is
+     * (een collega pakt in, een regel is klaar, een nieuwe order, een label).
+     */
+    public function checkOrderChanges(): void
+    {
+        $version = (string) OrderChanges::version();
+
+        if ($version === $this->orderChangesVersion) {
+            $this->skipRender();
+
+            return;
+        }
+
+        $this->orderChangesVersion = $version;
+    }
+
+    public function getFooter(): ?View
+    {
+        return view('dashed-ecommerce-core::filament.orders.order-changes-poll');
+    }
 
     public function getTabs(): array
     {

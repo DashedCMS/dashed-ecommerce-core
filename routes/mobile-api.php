@@ -110,6 +110,8 @@ Route::prefix('api/v1')
         Route::get('statistics/channel-breakdown', [SalesAnalysisController::class, 'channelBreakdown'])->middleware(['ability:dashboard.read', 'can:view_statistics']);
 
         Route::get('open-order-products', [OpenOrderProductController::class, 'index'])->middleware('ability:orders.read');
+        // Goedkoop: alleen een teller. De app vraagt hem elke paar seconden op en herlaadt bij een andere waarde.
+        Route::get('order-changes', [OpenOrderProductController::class, 'changes'])->middleware('ability:orders.read');
         // Printstatus per orderregel: {"ready": bool} meldt de regel klaar of weer niet klaar.
         Route::patch('order-products/{orderProduct}/production-ready', [OrderProductProductionController::class, 'update'])->whereNumber('orderProduct')->middleware('ability:orders.write');
 

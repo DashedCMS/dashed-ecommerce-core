@@ -334,6 +334,9 @@ class DashedEcommerceCoreServiceProvider extends PackageServiceProvider
         \Dashed\DashedEcommerceCore\Classes\OrderOrigins::register('own', 'Webshop', true);
         \Dashed\DashedEcommerceCore\Classes\OrderOrigins::register('pos', 'POS', false);
 
+        // Schermen met openstaande bestellingen (app, CMS, tv) herladen zodra deze teller verandert.
+        \Dashed\DashedEcommerceCore\Support\Orders\OrderChanges::register();
+
         \Dashed\DashedEcommerceCore\Models\Order::observe(
             \Dashed\DashedEcommerceCore\Listeners\SendLatePaidAdminNotification::class
         );
