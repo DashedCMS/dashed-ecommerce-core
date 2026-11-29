@@ -184,7 +184,7 @@ class ProductController extends Controller
             $patch = ['public' => filter_var($data['value'], FILTER_VALIDATE_BOOLEAN)];
         } elseif ($action === 'stock') {
             $n = filter_var($data['value'], FILTER_VALIDATE_INT);
-            abort_if($n === false || $n < 0, 422, 'Ongeldige voorraadwaarde.');
+            abort_if($n === false, 422, 'Ongeldige voorraadwaarde.');
             $patch = ['stock' => $n];
         } elseif ($action === 'price') {
             $p = filter_var($data['value'], FILTER_VALIDATE_FLOAT);
@@ -302,7 +302,8 @@ class ProductController extends Controller
 
             // Voorraad
             'use_stock' => ['sometimes', 'boolean'],
-            'stock' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            // Negative stock is allowed, like in the CMS (sold more than counted, backorders).
+            'stock' => ['sometimes', 'nullable', 'integer'],
 
             'product_group_id' => ['sometimes', 'nullable', 'integer', 'exists:dashed__product_groups,id'],
             'category_ids' => ['sometimes', 'array'],

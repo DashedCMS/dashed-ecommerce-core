@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.237.0 - 2026-11-29
+
+- Mobiele API: voorraad mag negatief, net als in het CMS. `PUT products/{product}` valideert `stock` niet meer met `min:0` en de bulkactie `stock` weigert alleen nog een waarde die geen geheel getal is.
+
 ## v4.236.0 - 2026-11-29
 
 - Openstaande bestellingen werken binnen enkele seconden bij. Nieuwe orderteller `Support\Orders\OrderChanges` hoogt (na de commit) op bij elke wijziging aan een order, orderregel, orderlog, track & trace of verzendlabel (Veloyd/MyParcel). Mobiele API: `GET order-changes` (`{"version": "…"}`, recht `orders.read`) zodat de app alleen herlaadt als de teller verandert. CMS Openstaande bestellingen: elke 3 s een lichte check (`checkOrderChanges`) die zonder wijziging niets rendert; de tabel herlaadt alleen na een wijziging. De bestaande 30 s-poll blijft voor wie er kijkt.
