@@ -909,6 +909,49 @@ class OrderController extends Controller
     }
 
     /**
+     * Verwijder één verzendlabel (MyParcel/Veloyd) van deze order, net als de
+     * prullenbak-knop in het CMS: het label-record én de gekoppelde track & trace
+     * gaan weg. Het label wordt niet bij de vervoerder geannuleerd.
+     */
+    public function deleteLabel(int $order, string $carrier, int $label): JsonResponse
+    {
+        $model = Order::thisSite()->findOrFail($order);
+
+        $cls = [
+            'myparcel' => \Dashed\DashedEcommerceMyParcel\Models\MyParcelOrder::class,
+            'veloyd' => \Dashed\DashedEcommerceVeloyd\Models\VeloydOrder::class,
+        ][$carrier] ?? null;
+
+        if (! $cls || ! class_exists($cls)) {
+            return response()->json(['success' => false, 'message' => 'Onbekende vervoerder.'], 404);
+        }
+
+        $record = $cls::where('order_id', $model->id)->whereKey($label)->first();
+        if (! $record) {
+            return response()->json(['success' => false, 'message' => 'Label niet gevonden.'], 404);
+        }
+
+        DB::transaction(function () use ($model, $record) {
+            $trackAndTrace = $record->track_and_trace;
+            if (is_array($trackAndTrace) && ! empty($trackAndTrace[0]) && is_array($trackAndTrace[0])) {
+                \Dashed\DashedEcommerceCore\Models\OrderTrackAndTrace::where('order_id', $model->id)
+                    ->where('code', array_key_first($trackAndTrace[0]))
+                    ->delete();
+            }
+
+            $record->delete();
+        });
+
+        OrderLog::createLog(
+            orderId: $model->id,
+            tag: 'order.note.created',
+            note: 'Verzendlabel ('.($carrier === 'veloyd' ? 'Veloyd' : 'MyParcel').') verwijderd via de app',
+        );
+
+        return response()->json(['success' => true, 'message' => 'Verzendlabel verwijderd.']);
+    }
+
+    /**
      * De label-keuzes (vervoerder/pakkettype/verzendtype) uit het verzoek; lege
      * waarden vallen terug op de standaard per land in de provider-classes.
      * Overige (extra) request-keys — bv. `signature`, `insurance`, `age_check` —

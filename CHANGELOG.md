@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.235.0 - 2026-11-29
+
+- Mobiele API: `DELETE orders/{order}/labels/{carrier}/{label}` (`carrier` = `myparcel`/`veloyd`, recht `orders.write`) verwijdert een verzendlabel van een order, net als de prullenbak in het CMS: het label-record en de gekoppelde track & trace gaan weg, het label wordt niet bij de vervoerder geannuleerd. Schrijft een orderlog.
+
 ## v4.234.0 - 2026-11-29
 
 - Order-toewijzing: een productregel als klaar of niet klaar markeren (`order.product.production-ready`/`-not-ready`) wijst de order niet meer toe aan wie dat deed. Migratie `2026_11_29_190000` bepaalt de toewijzing opnieuw voor orders die zo toegewezen raakten (geen handmatige overname): eerste medewerkerlog die wel telt, anders leeg.
