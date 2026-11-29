@@ -8,9 +8,9 @@ use Dashed\DashedCore\Classes\Locales;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Dashed\DashedEcommerceCore\Models\ProductCategory;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 
 // Unique until processing: every product save dispatches this job, one waiting copy is enough.
 class UpdateProductCategoriesInformationJob implements ShouldQueue, ShouldBeUniqueUntilProcessing
