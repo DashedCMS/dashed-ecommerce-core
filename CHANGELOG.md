@@ -4,6 +4,7 @@ All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
 ## v4.234.0 - 2026-11-29
 
+- Order-toewijzing: een productregel als klaar of niet klaar markeren (`order.product.production-ready`/`-not-ready`) wijst de order niet meer toe aan wie dat deed. Migratie `2026_11_29_190000` bepaalt de toewijzing opnieuw voor orders die zo toegewezen raakten (geen handmatige overname): eerste medewerkerlog die wel telt, anders leeg.
 - Openstaande bestellingen: regels die op bestelling gemaakt worden (een productextra met `skip_stock`) krijgen geen voorraadregels meer. De API `open-order-products` geeft `made_to_order: true` en `stock`, `stock_status_at_order` en `stock_status_now` als `null` (de app toont het voorraadblok dan niet); de mobiele orderregel (`OrderProductResource`) geeft `made_to_order` en geen voorraadstatus/-aantal. In het CMS toont de kolom Voorraad "Op bestelling" en blijft "Voorraad bij besteldatum" leeg; de orderweergave toont "Op bestelling gemaakt" in plaats van "Niet op voorraad".
 
 ## v4.233.1 - 2026-11-29

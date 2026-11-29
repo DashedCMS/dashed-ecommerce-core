@@ -33,6 +33,9 @@ class OrderAssignment
         'order.marked-as-paid',
         'order.payment_link.sent',
         'order.payment-reminder.manual',
+        // Een productregel als klaar (of niet klaar) markeren is productiewerk, geen order oppakken.
+        'order.product.production-ready',
+        'order.product.production-not-ready',
     ];
 
     public static function assignFromLog(OrderLog $log): void
