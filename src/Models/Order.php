@@ -1337,9 +1337,33 @@ class Order extends Model
                     $invoiceId = Customsetting::get('invoice_id_prefix').$invoiceNumber.Customsetting::get('invoice_id_suffix');
                 }
             } else {
-                $invoiceNumber = Customsetting::get('current_invoice_number', config('dashed.currentSite'), 1000) + 1;
-                $invoiceId = Customsetting::get('invoice_id_prefix').$invoiceNumber.Customsetting::get('invoice_id_suffix');
-                Customsetting::set('current_invoice_number', $invoiceNumber);
+                // Onder een lock: twee orders die tegelijk betaald raakten (bijv. Bol-orders
+                // die parallel door queue-workers gaan) lazen dezelfde teller en kregen
+                // hetzelfde factuurnummer. De teller wordt binnen de lock vers uit de
+                // database gelezen, en een nummer dat al op een order staat wordt overgeslagen.
+                $siteId = config('dashed.currentSite');
+                Cache::lock('invoice-number:'.$siteId, 10)->block(10, function () use ($siteId) {
+                    // Kreeg deze order intussen al een nummer (zelfde order parallel verwerkt)?
+                    $current = static::withTrashed()->whereKey($this->getKey())->value('invoice_id');
+                    if ($current && $current != 'PROFORMA' && $current != 'RETURN') {
+                        $this->invoice_id = $current;
+                        $this->syncOriginalAttribute('invoice_id');
+
+                        return;
+                    }
+
+                    $invoiceNumber = (int) Customsetting::get('current_invoice_number', $siteId, 1000, disableCache: true);
+                    do {
+                        $invoiceNumber++;
+                        $invoiceId = Customsetting::get('invoice_id_prefix').$invoiceNumber.Customsetting::get('invoice_id_suffix');
+                    } while (static::withTrashed()->where('invoice_id', $invoiceId)->exists());
+
+                    Customsetting::set('current_invoice_number', $invoiceNumber, $siteId);
+                    $this->invoice_id = $invoiceId;
+                    $this->save();
+                });
+
+                return;
             }
             $this->invoice_id = $invoiceId;
             $this->save();

@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.235.1 - 2026-11-29
+
+- Factuurnummers: `Order::generateInvoiceId()` hoogt de teller `current_invoice_number` nu op onder een lock (`invoice-number:{site}`), leest hem daarbij vers uit de database (niet uit de per-proces-cache van een queue-worker) en slaat een nummer over dat al op een order staat. Orders die tegelijk betaald raakten (bijv. Bol-orders via parallelle Horizon-workers) kregen soms hetzelfde factuurnummer. Kreeg dezelfde order intussen al een nummer, dan blijft dat staan.
+
 ## v4.235.0 - 2026-11-29
 
 - Mobiele API: `DELETE orders/{order}/labels/{carrier}/{label}` (`carrier` = `myparcel`/`veloyd`, recht `orders.write`) verwijdert een verzendlabel van een order, net als de prullenbak in het CMS: het label-record en de gekoppelde track & trace gaan weg, het label wordt niet bij de vervoerder geannuleerd. Schrijft een orderlog.
