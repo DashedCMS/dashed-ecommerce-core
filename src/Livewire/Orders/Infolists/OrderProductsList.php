@@ -69,7 +69,9 @@ class OrderProductsList extends Component implements HasSchemas
                     'color' => $orderProduct->send_to_fulfiller ? 'success' : 'warning',
                 ];
             }
-            if ($orderProduct->stock_status_at_order === OrderProduct::STOCK_STATUS_IN_STOCK) {
+            if ($orderProduct->skip_stock) {
+                $badges[] = ['label' => 'Op bestelling gemaakt', 'color' => 'gray'];
+            } elseif ($orderProduct->stock_status_at_order === OrderProduct::STOCK_STATUS_IN_STOCK) {
                 $badges[] = ['label' => OrderProductStock::badgeLabel($orderProduct), 'color' => 'success'];
             } elseif ($orderProduct->stock_status_at_order === OrderProduct::STOCK_STATUS_OUT_OF_STOCK) {
                 $badges[] = ['label' => 'Niet op voorraad', 'color' => 'danger'];

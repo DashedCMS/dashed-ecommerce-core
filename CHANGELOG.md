@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.234.0 - 2026-11-29
+
+- Openstaande bestellingen: regels die op bestelling gemaakt worden (een productextra met `skip_stock`) krijgen geen voorraadregels meer. De API `open-order-products` geeft `made_to_order: true` en `stock`, `stock_status_at_order` en `stock_status_now` als `null` (de app toont het voorraadblok dan niet); de mobiele orderregel (`OrderProductResource`) geeft `made_to_order` en geen voorraadstatus/-aantal. In het CMS toont de kolom Voorraad "Op bestelling" en blijft "Voorraad bij besteldatum" leeg; de orderweergave toont "Op bestelling gemaakt" in plaats van "Niet op voorraad".
+
 ## v4.233.1 - 2026-11-29
 
 - `UpdateProductCategoriesInformationJob` liep op Lovora uit het geheugen (256 MB): `ProductCategory::getUrl()` laadde alle producten van elke categorie als relatie en de job hield alle categorieën vast. Nu queries (`childs()->exists()`, `products()->limit(2)`), de job werkt per categorie-id en is uniek tot hij draait. Zelfde URL's; job van +158 MB naar +0 MB en van 2,4 s naar 1,0 s.

@@ -33,9 +33,11 @@ class OrderProductResource extends JsonResource
             'pre_order_restocked_date' => $this->pre_order_restocked_date,
             // Was deze regel op voorraad op besteldatum? 'in_stock' / 'out_of_stock'
             // / null (onbekend of geen voorraadbeheer; de app toont null niet).
-            'stock_status_at_order' => $this->stock_status_at_order,
+            // Gemaakt op bestelling (productextra met skip_stock): geen voorraadstatus of -aantal.
+            'made_to_order' => (bool) $this->skip_stock,
+            'stock_status_at_order' => $this->skip_stock ? null : $this->stock_status_at_order,
             // Huidige voorraad van het product (voorraad min gereserveerd), null zonder voorraadbeheer.
-            'stock_quantity' => \Dashed\DashedEcommerceCore\Classes\OrderProductStock::currentQuantity($this->resource),
+            'stock_quantity' => $this->skip_stock ? null : \Dashed\DashedEcommerceCore\Classes\OrderProductStock::currentQuantity($this->resource),
             'fulfillment_provider' => $this->fulfillment_provider,
             'send_to_fulfiller' => (bool) $this->send_to_fulfiller,
             'added_via' => $this->added_via,

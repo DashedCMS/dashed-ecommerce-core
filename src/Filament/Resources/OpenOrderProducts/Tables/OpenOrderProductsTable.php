@@ -262,10 +262,14 @@ class OpenOrderProductsTable
                     ->visible(fn ($livewire): bool => ! static::isGrouped($livewire)),
                 TextColumn::make('product.stock')
                     ->label(__('Voorraad'))
-                    ->getStateUsing(function ($record) {
+                    ->getStateUsing(function ($record, $livewire) {
                         $product = $record->product;
                         if (! $product) {
                             return '-';
+                        }
+                        // Gemaakt op bestelling: voorraad is niet relevant voor deze regel.
+                        if (! static::isGrouped($livewire) && $record->skip_stock) {
+                            return __('Op bestelling');
                         }
                         if (! $product->use_stock) {
                             return $product->stock_status === 'in_stock' ? '∞' : '0';
@@ -274,9 +278,9 @@ class OpenOrderProductsTable
                         return (int) $product->stock;
                     })
                     ->badge()
-                    ->color(function ($record) {
+                    ->color(function ($record, $livewire) {
                         $product = $record->product;
-                        if (! $product || ! $product->use_stock) {
+                        if (! $product || ! $product->use_stock || (! static::isGrouped($livewire) && $record->skip_stock)) {
                             return 'gray';
                         }
                         $stock = (int) $product->stock;
@@ -306,7 +310,7 @@ class OpenOrderProductsTable
                     ->label(__('Voorraad bij besteldatum'))
                     ->badge()
                     ->toggleable()
-                    ->getStateUsing(fn ($record): ?string => match ($record->stock_status_at_order) {
+                    ->getStateUsing(fn ($record): ?string => $record->skip_stock ? null : match ($record->stock_status_at_order) {
                         OrderProduct::STOCK_STATUS_IN_STOCK => __('Op voorraad'),
                         OrderProduct::STOCK_STATUS_OUT_OF_STOCK => __('Niet op voorraad'),
                         default => null,

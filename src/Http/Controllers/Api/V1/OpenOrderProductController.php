@@ -270,7 +270,7 @@ class OpenOrderProductController extends Controller
         $rowsQuery = (clone $base)
             ->select([
                 'op.id', 'op.order_id', 'op.product_id', 'op.name', 'op.sku', 'op.quantity',
-                'op.product_extras', 'op.stock_status_at_order', 'sn.now_in_stock',
+                'op.product_extras', 'op.stock_status_at_order', 'sn.now_in_stock', 'op.skip_stock',
                 'o.invoice_id', 'o.order_origin', 'o.fulfillment_status', 'o.created_at', 'o.is_priority',
                 'o.on_hold_at', 'o.on_hold_reason',
                 'o.first_name', 'o.last_name', 'o.email',
@@ -315,6 +315,9 @@ class OpenOrderProductController extends Controller
         $data = $rows->map(function ($r) use ($products, $deadlines, $productionReady, $presence): array {
             $p = $products[$r->product_id] ?? null;
             $d = $deadlines[$r->order_id] ?? [];
+            // Gemaakt op bestelling (een productextra met skip_stock): voorraad zegt niets over deze regel,
+            // dus geen voorraadregels (de app toont het blok dan niet).
+            $madeToOrder = (bool) ($r->skip_stock ?? false);
 
             return [
                 'id' => (int) $r->id,
@@ -325,13 +328,14 @@ class OpenOrderProductController extends Controller
                 'sku' => $r->sku,
                 'options' => $this->extrasLine($r->product_extras),
                 'quantity' => (int) $r->quantity,
-                'stock' => $p ? (int) $p['stock'] : null,
+                'made_to_order' => $madeToOrder,
+                'stock' => $p && ! $madeToOrder ? (int) $p['stock'] : null,
                 // Voorraadstatus op besteldatum (historisch, los van de huidige
                 // 'stock' hierboven): 'in_stock' / 'out_of_stock' / null.
-                'stock_status_at_order' => $r->stock_status_at_order,
+                'stock_status_at_order' => $madeToOrder ? null : $r->stock_status_at_order,
                 // Voorraad nu voor déze regel (oudste bestelling eerst gedekt):
                 // 'in_stock' / 'out_of_stock' / null (geen product).
-                'stock_status_now' => $r->now_in_stock === null ? null : ((int) $r->now_in_stock === 1 ? 'in_stock' : 'out_of_stock'),
+                'stock_status_now' => $madeToOrder || $r->now_in_stock === null ? null : ((int) $r->now_in_stock === 1 ? 'in_stock' : 'out_of_stock'),
                 'image_url' => $p['image_url'] ?? null,
                 'order_origin' => $r->order_origin,
                 'is_priority' => (bool) $r->is_priority,
