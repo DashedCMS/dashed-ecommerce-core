@@ -2046,6 +2046,30 @@ MARKDOWN,
             \Dashed\DashedEcommerceCore\Support\Analysis\Analyses\VariantSpreadAnalysis::class,
         ]);
 
+        // De productcategorieën op het hoogste niveau in /llms.txt (LlmsTxt in
+        // dashed-core, vanaf de versie die de haak kent).
+        if (class_exists(\Dashed\DashedCore\Classes\Seo\LlmsTxt::class)) {
+            cms()->builder(\Dashed\DashedCore\Classes\Seo\LlmsTxt::BUILDER, [
+                'productCategories' => function (string $siteId, string $locale, int $limit): ?array {
+                    $llms = \Dashed\DashedCore\Classes\Seo\LlmsTxt::class;
+                    $query = $llms::visibleQuery(ProductCategory::class, $siteId)->whereNull('parent_id');
+
+                    $links = [];
+                    foreach ($llms::ordered($query)->limit($limit * 2)->get() as $category) {
+                        if ($link = $llms::link($category, $siteId, $locale)) {
+                            $links[] = $link;
+                        }
+
+                        if (count($links) >= $limit) {
+                            break;
+                        }
+                    }
+
+                    return ['title' => __('Productcategorieën', [], $locale), 'links' => $links];
+                },
+            ]);
+        }
+
         // Bestel-, winkelwagen- en downloadroutes horen niet in een zoekmachine.
         cms()->builder(\Dashed\DashedCore\Classes\RobotsTxtBuilder::BUILDER, [
             '/download-invoice/',
