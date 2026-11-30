@@ -43,6 +43,9 @@ class MetaCapiSettings
     public const EVENT_VIEW_CONTENT = 'ViewContent';
     public const EVENT_CONTACT = 'Contact';
 
+    /** Nieuwsbriefinschrijving uit een formulier; valt onder de schakelaar van Contact. */
+    public const EVENT_SUBSCRIBE = 'Subscribe';
+
     /** De browser-events met een eigen schakelaar, met de naam van hun instelling. */
     public const BROWSER_EVENTS = [
         self::EVENT_ADD_TO_CART => 'meta_capi_event_add_to_cart',

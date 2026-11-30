@@ -21,7 +21,7 @@ class MetaCapiEventCountsWidget extends Widget
     protected function getViewData(): array
     {
         return [
-            'eventNames' => array_keys(MetaCapiSettings::BROWSER_EVENTS),
+            'eventNames' => [...array_keys(MetaCapiSettings::BROWSER_EVENTS), MetaCapiSettings::EVENT_SUBSCRIBE],
             'days' => MetaCapiEventCount::overview(7),
         ];
     }

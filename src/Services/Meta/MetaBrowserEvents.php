@@ -178,11 +178,16 @@ class MetaBrowserEvents
      * Contact bij een verstuurd formulier (dashed-forms, FormSubmitted). Het
      * event-ID gaat via de Livewire-payload `formSubmitted` naar de pixel.
      * Ook zonder pixel (adblocker, redirect na verzenden) komt het server-event
-     * bij Meta aan. Alleen het e-mailadres gaat gehasht mee, nooit de inhoud.
+     * bij Meta aan. E-mail, telefoon en naam gaan gehasht mee, nooit de inhoud.
      *
+     * Een nieuwsbriefformulier gaat als Subscribe (event-ID `sub_…`), zodat
+     * Contact alleen echte contactaanvragen telt. De pixel kiest de eventnaam
+     * aan dat voorvoegsel. Beide vallen onder de schakelaar van Contact.
+     *
+     * @param  array{phone?: string, name?: string, first_name?: string, last_name?: string}  $contact
      * @return array{metaEventId?: string}
      */
-    public function contact(?string $email = null, ?string $formName = null): array
+    public function contact(?string $email = null, ?string $formName = null, array $contact = [], ?string $locale = null, bool $subscribe = false): array
     {
         try {
             $settings = $this->settingsFor(MetaCapiSettings::EVENT_CONTACT);
@@ -190,10 +195,11 @@ class MetaBrowserEvents
                 return [];
             }
 
-            $eventId = 'ct_' . Str::uuid();
-            $queued = $this->queue($settings, MetaCapiSettings::EVENT_CONTACT, $eventId, array_filter([
+            $eventName = $subscribe ? MetaCapiSettings::EVENT_SUBSCRIBE : MetaCapiSettings::EVENT_CONTACT;
+            $eventId = ($subscribe ? 'sub_' : 'ct_') . Str::uuid();
+            $queued = $this->queue($settings, $eventName, $eventId, array_filter([
                 'content_name' => $this->plainName($formName),
-            ], fn ($value) => $value !== null && $value !== ''), is_string($email) && filter_var(trim($email), FILTER_VALIDATE_EMAIL) ? trim($email) : null);
+            ], fn ($value) => $value !== null && $value !== ''), is_string($email) && filter_var(trim($email), FILTER_VALIDATE_EMAIL) ? trim($email) : null, null, $this->contactUserData($contact, $locale));
 
             return $queued ? ['metaEventId' => $eventId] : [];
         } catch (Throwable $e) {
@@ -301,8 +307,32 @@ class MetaBrowserEvents
         return $settings;
     }
 
-    /** @param  array<string, mixed>  $customData */
-    protected function queue(MetaCapiSettings $settings, string $eventName, string $eventId, array $customData, ?string $email = null, ?Request $request = null): bool
+    /**
+     * Gehashte telefoon en naam uit een formulier. Een nummer zonder landcode
+     * krijgt het land van de taal van de pagina.
+     *
+     * @param  array{phone?: string, name?: string, first_name?: string, last_name?: string}  $contact
+     * @return array<string, string>
+     */
+    protected function contactUserData(array $contact, ?string $locale): array
+    {
+        $names = isset($contact['first_name']) || isset($contact['last_name'])
+            ? array_filter([
+                'fn' => MetaHasher::name($contact['first_name'] ?? null),
+                'ln' => MetaHasher::name($contact['last_name'] ?? null),
+            ])
+            : MetaHasher::fullName($contact['name'] ?? null);
+
+        return array_filter([
+            'ph' => MetaHasher::phone($contact['phone'] ?? null, MetaHasher::phoneCountryForLocale($locale ?? app()->getLocale())),
+        ]) + $names;
+    }
+
+    /**
+     * @param  array<string, mixed>  $customData
+     * @param  array<string, string>  $extraHashed  al gehashte klantgegevens (ph, fn, ln)
+     */
+    protected function queue(MetaCapiSettings $settings, string $eventName, string $eventId, array $customData, ?string $email = null, ?Request $request = null, array $extraHashed = []): bool
     {
         $request ??= request();
 
@@ -312,7 +342,7 @@ class MetaBrowserEvents
             'event_id' => $eventId,
             'action_source' => 'website',
             'event_source_url' => RequestSignals::pageUrl($request),
-            'user_data' => $this->userData($request, $email),
+            'user_data' => $this->userData($request, $email, $extraHashed),
             'custom_data' => $customData,
         ], fn ($value) => $value !== null && $value !== []);
 
@@ -327,13 +357,14 @@ class MetaBrowserEvents
      *
      * @return array<string, mixed>
      */
-    protected function userData(Request $request, ?string $cartEmail = null): array
+    protected function userData(Request $request, ?string $cartEmail = null, array $extraHashed = []): array
     {
         $user = auth()->user();
         $email = $user?->email ?: $cartEmail;
 
         $hashed = array_filter([
             'em' => MetaHasher::email($email),
+        ]) + array_filter($extraHashed) + array_filter([
             // Zelfde keuze als bij de Purchase: het klant-ID, anders het e-mailadres.
             'external_id' => $user ? MetaHasher::externalId($user->getAuthIdentifier()) : MetaHasher::email($email),
         ]);

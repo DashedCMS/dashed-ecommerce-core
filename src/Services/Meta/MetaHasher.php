@@ -71,6 +71,36 @@ class MetaHasher
         return static::hash(mb_strtolower(trim((string) $isoCode)));
     }
 
+    /**
+     * Een volledige naam uit één veld ("Naam"): het eerste woord als voornaam,
+     * de rest als achternaam (tussenvoegsels horen bij de achternaam).
+     *
+     * @return array{fn?: string, ln?: string}
+     */
+    public static function fullName(?string $fullName): array
+    {
+        $parts = preg_split('/\s+/', trim((string) $fullName), 2) ?: [];
+
+        return array_filter([
+            'fn' => static::name($parts[0] ?? null),
+            'ln' => static::name($parts[1] ?? null),
+        ]);
+    }
+
+    /**
+     * Het land voor een telefoonnummer zonder landcode, afgeleid uit de taal
+     * van de pagina. Een nummer met +/00 houdt altijd zijn eigen landcode.
+     */
+    public static function phoneCountryForLocale(?string $locale): ?string
+    {
+        return match (strtolower(substr((string) $locale, 0, 2))) {
+            'nl', 'en', '' => 'NL',
+            'de' => 'DE',
+            'fr' => 'FR',
+            default => null,
+        };
+    }
+
     public static function externalId(int|string|null $id): ?string
     {
         return static::hash(mb_strtolower(trim((string) $id)));

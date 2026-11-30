@@ -209,8 +209,16 @@ class DashedEcommerceCoreServiceProvider extends PackageServiceProvider
                         return;
                     }
 
-                    $formName = rescue(fn () => \Dashed\DashedForms\Models\Form::find($event->form_id)?->name, null, false);
-                    $result = app(\Dashed\DashedEcommerceCore\Services\Meta\MetaBrowserEvents::class)->contact($event->email, is_string($formName) ? $formName : null);
+                    $form = rescue(fn () => \Dashed\DashedForms\Models\Form::find($event->form_id), null, false);
+                    $formName = $form?->name;
+                    $contact = rescue(fn () => \Dashed\DashedEcommerceCore\Services\Meta\FormSubmissionUserData::fromFormInput($event->form_input_id), [], false);
+                    $result = app(\Dashed\DashedEcommerceCore\Services\Meta\MetaBrowserEvents::class)->contact(
+                        $event->email,
+                        is_string($formName) ? $formName : null,
+                        is_array($contact) ? $contact : [],
+                        $event->locale,
+                        \Dashed\DashedEcommerceCore\Services\Meta\FormSubmissionUserData::isNewsletter($form),
+                    );
                     $event->meta_event_id = $result['metaEventId'] ?? null;
                 }
             );
