@@ -28,6 +28,14 @@ return [
         // tenzij de klant van de offerte of een beheerder is ingelogd. Zie
         // Classes\QuoteAccess.
         'require_signature' => env('DASHED_QUOTE_REQUIRE_SIGNATURE', false),
+
+        // Het akkoord vraagt een getekende handtekening, en tekenen kan
+        // alleen met muis, pen of vinger. Op true staat onder het tekenvlak
+        // een knop die de getypte naam als handtekening in het vak zet,
+        // zodat iemand die alleen het toetsenbord of een schermlezer
+        // gebruikt ook akkoord kan geven (WCAG 2.1.1). De server krijgt in
+        // beide gevallen een PNG; QuoteSignature controleert die hetzelfde.
+        'typed_signature' => env('DASHED_QUOTE_TYPED_SIGNATURE', false),
     ],
 
     'security' => [

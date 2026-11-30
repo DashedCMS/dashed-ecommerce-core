@@ -29,9 +29,12 @@
         <div class="dq-wrap" style="max-width: 560px">
             <div class="dq-card">
                 <div class="dq-head dq-center" style="display: block">
-                    <p class="dq-eyebrow">{{ Translation::get('quote', 'quote', 'Offerte') }} {{ $quote->displayNumber() }}</p>
                     @if ($quote->title)
+                        <p class="dq-eyebrow">{{ Translation::get('quote', 'quote', 'Offerte') }} {{ $quote->displayNumber() }}</p>
                         <h1 class="dq-h1">{{ $quote->title }}</h1>
+                    @else
+                        {{-- Zonder titel is het offertenummer de kop van de pagina. --}}
+                        <h1 class="dq-eyebrow">{{ Translation::get('quote', 'quote', 'Offerte') }} {{ $quote->displayNumber() }}</h1>
                     @endif
                     <p class="dq-sub" style="font-size: 17px; color: #3f3f46">{{ $bericht }}</p>
 

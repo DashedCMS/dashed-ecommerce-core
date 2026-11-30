@@ -205,20 +205,26 @@
                 @if ($preview)
                     <p class="dq-sub">{{ Translation::get('preview-agreement', 'quote', 'Hier vult de klant zijn naam in, zet hij zijn handtekening en geeft hij akkoord of wijst hij af.') }}</p>
                 @else
+                @php($typedSignature = (bool) config('dashed-ecommerce-core.quotes.typed_signature', false))
                 <div style="max-width: 520px">
-                    <label class="dq-field">
+                    <label class="dq-field" for="dq-accept-name">
                         <span>{{ Translation::get('your-name', 'quote', 'Uw naam') }}</span>
-                        <input type="text" wire:model="acceptName" class="dq-input" autocomplete="name">
+                        <input type="text" id="dq-accept-name" wire:model="acceptName" class="dq-input" autocomplete="name"
+                               required aria-required="true"
+                               @error('acceptName') aria-invalid="true" aria-describedby="dq-accept-name-error" data-dq-invalid @enderror>
                     </label>
-                    @error('acceptName') <p class="dq-error">{{ $message }}</p> @enderror
+                    @error('acceptName') <p class="dq-error" id="dq-accept-name-error">{{ $message }}</p> @enderror
 
-                    <div class="dq-field">
-                        <span>{{ Translation::get('your-signature', 'quote', 'Uw handtekening') }}</span>
+                    <div class="dq-field" role="group" aria-labelledby="dq-signature-label"
+                         aria-describedby="dq-signature-hint{{ $errors->has('signature') ? ' dq-signature-error' : '' }}"
+                         @error('signature') tabindex="-1" data-dq-invalid @enderror>
+                        <span id="dq-signature-label">{{ Translation::get('your-signature', 'quote', 'Uw handtekening') }}</span>
                         <div wire:ignore
                              x-data="{
                                  drawing: false,
                                  signed: false,
                                  ctx: null,
+                                 status: '',
                                  init() {
                                      this.size();
                                      window.addEventListener('resize', () => { if (! this.signed) this.size() });
@@ -260,62 +266,114 @@
                                      this.signed = true;
                                      this.$wire.$set('signature', this.$refs.canvas.toDataURL('image/png'), false);
                                  },
-                                 clear() {
+                                 wipe() {
                                      const c = this.$refs.canvas;
                                      this.ctx.save();
                                      this.ctx.setTransform(1, 0, 0, 1, 0, 0);
                                      this.ctx.clearRect(0, 0, c.width, c.height);
                                      this.ctx.restore();
+                                 },
+                                 clear() {
+                                     this.wipe();
                                      this.signed = false;
+                                     this.status = '';
                                      this.$wire.$set('signature', '', false);
                                  },
-                             }"
-                             class="dq-pad" :class="signed && 'is-signed'">
-                            <div class="dq-pad-base"></div>
-                            <p class="dq-pad-hint" x-show="! signed">{{ Translation::get('sign-here', 'quote', 'Teken hier met uw muis of vinger') }}</p>
-                            <canvas x-ref="canvas"
-                                    @pointerdown.prevent="start($event)"
-                                    @pointermove.prevent="move($event)"
-                                    @pointerup="end()"
-                                    @pointercancel="end()"></canvas>
-                            <button type="button" class="dq-pad-clear" x-show="signed" x-cloak @click="clear()">
-                                {{ Translation::get('clear-signature', 'quote', 'Opnieuw') }}
-                            </button>
+                                 typeName() {
+                                     const name = String(this.$wire.acceptName || '').trim();
+                                     if (name.length < 2) {
+                                         this.status = @js(Translation::get('typed-signature-needs-name', 'quote', 'Vul eerst uw naam in.'));
+                                         document.getElementById('dq-accept-name')?.focus();
+                                         return;
+                                     }
+                                     const c = this.$refs.canvas;
+                                     const w = c.offsetWidth;
+                                     const h = c.offsetHeight;
+                                     this.wipe();
+                                     let px = Math.min(40, Math.round(h * 0.24));
+                                     const font = (s) => 'italic ' + s + 'px \'Segoe Script\', \'Brush Script MT\', \'Snell Roundhand\', cursive';
+                                     this.ctx.font = font(px);
+                                     while (px > 12 && this.ctx.measureText(name).width > w - 56) {
+                                         px -= 2;
+                                         this.ctx.font = font(px);
+                                     }
+                                     this.ctx.save();
+                                     this.ctx.fillStyle = '#111827';
+                                     this.ctx.textAlign = 'center';
+                                     this.ctx.fillText(name, w / 2, h - 40);
+                                     this.ctx.restore();
+                                     this.signed = true;
+                                     this.status = @js(Translation::get('typed-signature-done', 'quote', 'Uw getypte naam staat als handtekening in het vak.'));
+                                     this.$wire.$set('signature', c.toDataURL('image/png'), false);
+                                 },
+                             }">
+                            <div class="dq-pad" :class="signed && 'is-signed'">
+                                <div class="dq-pad-base" aria-hidden="true"></div>
+                                <p class="dq-pad-hint" id="dq-signature-hint" x-show="! signed">{{ Translation::get('sign-here', 'quote', 'Teken hier met uw muis of vinger') }}</p>
+                                <canvas x-ref="canvas" role="img"
+                                        aria-label="{{ Translation::get('signature-pad-empty', 'quote', 'Tekenvlak voor uw handtekening, nog leeg') }}"
+                                        :aria-label="signed ? @js(Translation::get('signature-pad-signed', 'quote', 'Handtekening gezet')) : @js(Translation::get('signature-pad-empty', 'quote', 'Tekenvlak voor uw handtekening, nog leeg'))"
+                                        @pointerdown.prevent="start($event)"
+                                        @pointermove.prevent="move($event)"
+                                        @pointerup="end()"
+                                        @pointercancel="end()"></canvas>
+                                <button type="button" class="dq-pad-clear" x-show="signed" x-cloak @click="clear()">
+                                    {{ Translation::get('clear-signature', 'quote', 'Opnieuw') }}
+                                </button>
+                            </div>
+                            @if ($typedSignature)
+                                <button type="button" class="dq-textbtn dq-typed-sign" @click="typeName()">
+                                    {{ Translation::get('typed-signature', 'quote', 'Gebruik mijn getypte naam als handtekening') }}
+                                </button>
+                            @endif
+                            <p class="dq-sr" role="status" aria-live="polite" x-text="status"></p>
                         </div>
                     </div>
-                    @error('signature') <p class="dq-error">{{ $message }}</p> @enderror
+                    @error('signature') <p class="dq-error" id="dq-signature-error">{{ $message }}</p> @enderror
 
-                    <label class="dq-check">
-                        <input type="checkbox" wire:model="acceptAgreed">
+                    <label class="dq-check" for="dq-accept-agreed">
+                        <input type="checkbox" id="dq-accept-agreed" wire:model="acceptAgreed"
+                               required aria-required="true"
+                               @error('acceptAgreed') aria-invalid="true" aria-describedby="dq-accept-agreed-error" data-dq-invalid @enderror>
                         <span>{{ Translation::get('agree-checkbox', 'quote', 'Ik ga akkoord met deze offerte') }}</span>
                     </label>
-                    @error('acceptAgreed') <p class="dq-error">{{ $message }}</p> @enderror
-                    @error('selected') <p class="dq-error">{{ $message }}</p> @enderror
+                    @error('acceptAgreed') <p class="dq-error" id="dq-accept-agreed-error">{{ $message }}</p> @enderror
+                    @error('selected') <p class="dq-error" role="alert">{{ $message }}</p> @enderror
 
-                    <button type="button" wire:click="accept" wire:loading.attr="disabled" wire:target="accept" class="dq-btn">
+                    {{-- Na een mislukte poging gaat de focus naar het eerste veld met een fout. --}}
+                    <button type="button" wire:loading.attr="disabled" wire:target="accept" class="dq-btn"
+                            x-data
+                            x-on:click="$wire.accept().then(() => { $el.closest('.dq-section')?.querySelector('[data-dq-invalid]')?.focus() })">
                         <span wire:loading.remove wire:target="accept">{{ Translation::get('accept', 'quote', 'Akkoord geven') }}</span>
                         <span wire:loading wire:target="accept">{{ Translation::get('accepting', 'quote', 'Bezig...') }}</span>
                     </button>
                 </div>
 
                 <div class="dq-reject">
-                    <button type="button" wire:click="$toggle('showReject')" class="dq-textbtn">
+                    <button type="button" wire:click="$toggle('showReject')" class="dq-textbtn"
+                            aria-expanded="{{ $showReject ? 'true' : 'false' }}" aria-controls="dq-reject-panel">
                         {{ Translation::get('reject', 'quote', 'Offerte afwijzen') }}
                     </button>
 
+                    <div id="dq-reject-panel">
                     @if ($showReject)
                         <div style="max-width: 520px">
-                            <label class="dq-field">
+                            <label class="dq-field" for="dq-reject-reason">
                                 <span>{{ Translation::get('reject-reason', 'quote', 'Waarom wijst u af?') }}</span>
-                                <textarea wire:model="rejectReason" rows="3" class="dq-input"></textarea>
+                                <textarea id="dq-reject-reason" wire:model="rejectReason" rows="3" class="dq-input"
+                                          required aria-required="true"
+                                          @error('rejectReason') aria-invalid="true" aria-describedby="dq-reject-reason-error" data-dq-invalid @enderror></textarea>
                             </label>
-                            @error('rejectReason') <p class="dq-error">{{ $message }}</p> @enderror
+                            @error('rejectReason') <p class="dq-error" id="dq-reject-reason-error">{{ $message }}</p> @enderror
 
-                            <button type="button" wire:click="reject" class="dq-btn dq-btn-ghost">
+                            <button type="button" class="dq-btn dq-btn-ghost"
+                                    x-data
+                                    x-on:click="$wire.reject().then(() => { document.querySelector('#dq-reject-reason[data-dq-invalid]')?.focus() })">
                                 {{ Translation::get('confirm-reject', 'quote', 'Afwijzen bevestigen') }}
                             </button>
                         </div>
                     @endif
+                    </div>
                 </div>
                 @endif
             </div>
