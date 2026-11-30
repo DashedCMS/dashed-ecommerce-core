@@ -347,7 +347,7 @@
                                                                 <div
                                                                     style="font-family: Open Sans, Helvetica, Tahoma, Arial, sans-serif; font-size: 16px; font-weight: 400; line-height: 25px; text-align: left; color: #4F4F4F;">
                                                                     <br> {!! Translation::get('pre-order-confirmation-email-greeting', 'pre-orders', 'Hallo :name:,', 'text', [
-    'name' => $order->name
+    'name' => e($order->name)
 ]) !!} <br><br>
 
                                                                     {!! nl2br(Translation::get('pre-order-confirmation-email-content', 'pre-orders', 'We laten het je weten als er een update over je bestelling is.', 'textarea')) !!}
