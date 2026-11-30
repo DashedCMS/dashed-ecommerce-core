@@ -109,6 +109,25 @@ class Product extends Model
         'deleted_at' => 'datetime',
     ];
 
+    /**
+     * Optional hook that receives the finished breadcrumbs (Home first) and
+     * the product, and returns the crumbs to use. Both the visible
+     * breadcrumbs and the BreadcrumbList schema read breadcrumbs(), so one
+     * hook changes both. Null keeps the default behaviour.
+     *
+     * @var null|callable(array<int, array{name: string, url: string}>, Product): array
+     */
+    protected static $breadcrumbsModifier = null;
+
+    /**
+     * Let a project adjust the breadcrumbs of a product, for example to skip
+     * the product group crumb so a variant points to its category.
+     */
+    public static function modifyBreadcrumbsUsing(?callable $callback): void
+    {
+        static::$breadcrumbsModifier = $callback;
+    }
+
     protected static function booted()
     {
         static::saving(function ($product) {
@@ -509,7 +528,13 @@ class Product extends Model
             ];
         }
 
-        return array_reverse($breadcrumbs);
+        $breadcrumbs = array_reverse($breadcrumbs);
+
+        if (static::$breadcrumbsModifier) {
+            $breadcrumbs = array_values((array) call_user_func(static::$breadcrumbsModifier, $breadcrumbs, $this));
+        }
+
+        return $breadcrumbs;
     }
 
     /**

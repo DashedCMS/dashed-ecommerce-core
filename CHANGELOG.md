@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.238.0 - 2026-11-30
+
+- Kruimelpad van een product aanpasbaar: `Product::modifyBreadcrumbsUsing(fn (array $crumbs, Product $product): array => ...)` krijgt de kant-en-klare kruimels (Home eerst) en geeft de te gebruiken kruimels terug. Zichtbaar kruimelpad en BreadcrumbList-schema lezen allebei `breadcrumbs()`, dus één hook past beide aan. Zonder hook blijft alles gelijk. Bijvoorbeeld om de productgroep-kruimel over te slaan zodat een variant naar zijn categorie verwijst.
+
 ## v4.237.0 - 2026-11-29
 
 - Mobiele API: voorraad mag negatief, net als in het CMS. `PUT products/{product}` valideert `stock` niet meer met `min:0` en de bulkactie `stock` weigert alleen nog een waarde die geen geheel getal is.
