@@ -3,7 +3,7 @@
         <div class="return-thread">
             <h2>Berichten</h2>
 
-            <ul class="return-thread__messages">
+            <ul class="return-thread__messages" aria-live="polite">
                 @forelse ($messages as $message)
                     <li class="return-thread__message return-thread__message--{{ $message->sender }}">
                         <span class="return-thread__sender">
@@ -25,9 +25,10 @@
 
             <form wire:submit.prevent="send" class="return-thread__form">
                 <label for="return-reply">Stuur een bericht</label>
-                <textarea id="return-reply" wire:model="reply" rows="4"></textarea>
-                @error('reply') <span class="return-thread__error">{{ $message }}</span> @enderror
-                @if ($rateLimitMessage) <span class="return-thread__error">{{ $rateLimitMessage }}</span> @endif
+                <textarea id="return-reply" wire:model="reply" rows="4"
+                          @error('reply') aria-invalid="true" aria-describedby="return-reply-error" @enderror></textarea>
+                @error('reply') <span id="return-reply-error" class="return-thread__error">{{ $message }}</span> @enderror
+                @if ($rateLimitMessage) <span class="return-thread__error" role="alert">{{ $rateLimitMessage }}</span> @endif
                 <button type="submit" wire:loading.attr="disabled" wire:target="send">Versturen</button>
             </form>
         </div>

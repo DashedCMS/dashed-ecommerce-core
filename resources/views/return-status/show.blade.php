@@ -63,7 +63,7 @@
             <li class="flex items-center gap-3">
                 @php($img = $line->orderProduct?->product?->firstImage ?? null)
                 @if ($img)
-                    <img src="{{ $img }}" alt="{{ $line->orderProduct?->name }}" class="w-12 h-12 object-cover rounded" />
+                    <img src="{{ $img }}" alt="" class="w-12 h-12 object-cover rounded" />
                 @endif
                 <span>{{ $line->quantity }}x {{ $line->orderProduct?->name }}</span>
                 @if ($orderReturn->status === \Dashed\DashedEcommerceCore\Models\OrderReturn::STATUS_HANDLED)
