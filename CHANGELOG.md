@@ -2,7 +2,7 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
-## v4.1.0 - 2026-11-30
+## v4.239.0 - 2026-11-30
 
 - Winkelwagens: filter op gebruiker (zoeken op voornaam, achternaam, naam of e-mail; alleen gebruikers met een winkelwagen).
 
