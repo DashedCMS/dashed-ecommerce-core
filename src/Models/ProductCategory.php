@@ -186,7 +186,8 @@ class ProductCategory extends Model
             $url = '/' . $url;
         }
 
-        if ($locale != Locales::getFirstLocale()['id'] && ! str($url)->startsWith("/{$locale}")) {
+        // Prefix only counts as a whole segment: a slug such as "deko" or "energy" is not localised yet.
+        if ($locale != Locales::getFirstLocale()['id'] && $url !== "/{$locale}" && ! str($url)->startsWith("/{$locale}/")) {
             $url = '/' . $locale . $url;
         }
 

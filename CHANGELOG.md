@@ -2,6 +2,11 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.239.1 - 2026-11-30
+
+- Productschema: op bestelling gemaakt of geprint (voorraadbeheer aan, voorraad 0, verkopen zonder voorraad) is nu `InStock` in plaats van `PreOrder`, net als de feeds. Alleen met een verwachte voorraaddatum in de toekomst blijft het `PreOrder`. Stond in de lokale fix voor v4.232.1, maar die commit is nooit gepusht.
+- Taalvoorvoegsel bij productgroep en productcategorie telt alleen als heel segment: een slug als `deko` of `energy` krijgt nu wel `/de` of `/en` ervoor.
+
 ## v4.239.0 - 2026-11-30
 
 - Winkelwagens: filter op gebruiker (zoeken op voornaam, achternaam, naam of e-mail; alleen gebruikers met een winkelwagen).

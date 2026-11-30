@@ -343,7 +343,9 @@ class ProductSchema
             return ItemAvailability::InStock;
         }
         if ($product->isPreorderable()) {
-            return ItemAvailability::PreOrder;
+            // A real pre-order has an expected in-stock date. Without one the product is made or ordered on demand and
+            // can be bought now: InStock, like the catalogue feeds (`in_stock`), so Merchant Center sees no mismatch.
+            return $product->expectedInStockDateValid() ? ItemAvailability::PreOrder : ItemAvailability::InStock;
         }
         if ($product->outOfStockSellable()) {
             return ItemAvailability::BackOrder;

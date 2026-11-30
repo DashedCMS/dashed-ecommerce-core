@@ -580,7 +580,8 @@ class ProductGroup extends Model
         if (! str($url)->startsWith('/')) {
             $url = '/' . $url;
         }
-        if ($activeLocale != Locales::getFirstLocale()['id'] && ! str($url)->startsWith("/{$activeLocale}")) {
+        // Prefix only counts as a whole segment: a slug such as "deko" or "energy" is not localised yet.
+        if ($activeLocale != Locales::getFirstLocale()['id'] && $url !== "/{$activeLocale}" && ! str($url)->startsWith("/{$activeLocale}/")) {
             $url = '/' . $activeLocale . $url;
         }
 
