@@ -106,7 +106,8 @@ class QuotePdf
             return null;
         }
 
-        return URL::signedRoute('dashed.frontend.quote-download', [
+        // Verloopt, net als Quote::previewUrl(): een concept is geen klantdocument.
+        return URL::temporarySignedRoute('dashed.frontend.quote-download', now()->addDay(), [
             'hash' => $quote->hash,
             'preview' => 1,
         ]);

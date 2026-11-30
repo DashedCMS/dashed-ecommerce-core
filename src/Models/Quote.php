@@ -170,7 +170,10 @@ class Quote extends Model
      */
     public function previewUrl(): string
     {
-        return \Illuminate\Support\Facades\URL::signedRoute('dashed.frontend.quote', [
+        // Verloopt: de link opent ook een concept zonder ingelogde beheerder.
+        // Een ingelogde beheerder mag zonder handtekening, dus een verlopen
+        // link uit het paneel werkt voor hem gewoon.
+        return \Illuminate\Support\Facades\URL::temporarySignedRoute('dashed.frontend.quote', now()->addDay(), [
             'hash' => $this->hash,
             'preview' => 1,
         ]);
