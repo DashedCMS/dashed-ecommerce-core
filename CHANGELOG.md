@@ -2,6 +2,12 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.240.0 - 2026-11-30
+
+- Meta Conversions API, Contact: telefoon en naam uit de formulierinzending gaan gehasht mee (`ph`, `fn`, `ln`). Velden worden herkend aan hun label in elke taal (telefoon/phone/rufnummer, naam/voornaam/achternaam) of input_type `tel`; een nummer zonder landcode krijgt het land van de taal (`MetaHasher::phoneCountryForLocale`). Nieuw: `Services\Meta\FormSubmissionUserData`, `MetaHasher::fullName()`.
+- Een nieuwsbriefformulier (nieuwsbrief-API of "nieuwsbrief"/"newsletter" in de naam) gaat als `Subscribe` met event-ID `sub_…`, onder dezelfde schakelaar als Contact; ook in de tellerwidget. Vereist dashed-core ≥ v4.133.0 voor de pixel (anders meldt de pixel Contact met het `sub_`-ID).
+- Met een test event code aan logt `ConversionsApi::logTestEvent()` elk event met alleen naam, ID, veldnamen en hashes (nooit IP, user agent, fbp of fbc).
+
 ## v4.239.1 - 2026-11-30
 
 - Productschema: op bestelling gemaakt of geprint (voorraadbeheer aan, voorraad 0, verkopen zonder voorraad) is nu `InStock` in plaats van `PreOrder`, net als de feeds. Alleen met een verwachte voorraaddatum in de toekomst blijft het `PreOrder`. Stond in de lokale fix voor v4.232.1, maar die commit is nooit gepusht.
