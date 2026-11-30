@@ -30,13 +30,13 @@
     <nav class="flex flex-wrap items-center justify-center gap-2" aria-label="{{ Translation::get('pagination', 'pagination', 'Paginering') }}">
         {{-- Previous Page Link --}}
         @if ($paginator->onFirstPage())
-            <span class="hidden md:grid {{ $btnBase }} {{ $btnDisabled }}" aria-disabled="true">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5">
+            <span class="hidden md:grid {{ $btnBase }} {{ $btnDisabled }}" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5" aria-hidden="true" focusable="false">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m18.75 4.5-7.5 7.5 7.5 7.5m-6-15L5.25 12l7.5 7.5" />
                 </svg>
             </span>
-            <span class="{{ $btnBase }} {{ $btnDisabled }}" aria-disabled="true">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5">
+            <span class="{{ $btnBase }} {{ $btnDisabled }}" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5" aria-hidden="true" focusable="false">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                 </svg>
             </span>
@@ -45,7 +45,7 @@
                wire:click.prevent="gotoPage(1)"
                x-on:click="{{ $scrollIntoViewJsSnippet }}"
                aria-label="{{ Translation::get('pagination-first', 'pagination', 'Eerste pagina') }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5" aria-hidden="true" focusable="false">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m18.75 4.5-7.5 7.5 7.5 7.5m-6-15L5.25 12l7.5 7.5" />
                 </svg>
             </a>
@@ -54,7 +54,7 @@
                x-on:click="{{ $scrollIntoViewJsSnippet }}"
                rel="prev"
                aria-label="{{ Translation::get('pagination-previous', 'pagination', 'Vorige pagina') }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5" aria-hidden="true" focusable="false">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                 </svg>
             </a>
@@ -64,7 +64,7 @@
         @foreach ($elements as $element)
             {{-- "Three Dots" Separator --}}
             @if (is_string($element))
-                <span class="grid size-11 place-items-center text-[rgba(48,84,91,0.5)]">{{ $element }}</span>
+                <span class="grid size-11 place-items-center text-[rgba(48,84,91,0.8)]" aria-hidden="true">{{ $element }}</span>
             @endif
 
             {{-- Array Of Links --}}
@@ -75,7 +75,8 @@
                     @else
                         <a href="{{ $absolute($url) }}" class="{{ $btnBase }} {{ $btnActive }} font-semibold"
                            wire:click.prevent="gotoPage({{ $page }})"
-                           x-on:click="{{ $scrollIntoViewJsSnippet }}">{{ $page }}</a>
+                           x-on:click="{{ $scrollIntoViewJsSnippet }}"
+                           aria-label="{{ Translation::get('pagination-go-to-page', 'pagination', 'Pagina :page:', 'text', ['page' => $page]) }}">{{ $page }}</a>
                     @endif
                 @endforeach
             @endif
@@ -88,7 +89,7 @@
                x-on:click="{{ $scrollIntoViewJsSnippet }}"
                rel="next"
                aria-label="{{ Translation::get('pagination-next', 'pagination', 'Volgende pagina') }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5" aria-hidden="true" focusable="false">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                 </svg>
             </a>
@@ -96,18 +97,18 @@
                wire:click.prevent="gotoPage({{ $paginator->lastPage() }})"
                x-on:click="{{ $scrollIntoViewJsSnippet }}"
                aria-label="{{ Translation::get('pagination-last', 'pagination', 'Laatste pagina') }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5" aria-hidden="true" focusable="false">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m5.25 4.5 7.5 7.5-7.5 7.5m6-15 7.5 7.5-7.5 7.5" />
                 </svg>
             </a>
         @else
-            <span class="{{ $btnBase }} {{ $btnDisabled }}" aria-disabled="true">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5">
+            <span class="{{ $btnBase }} {{ $btnDisabled }}" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5" aria-hidden="true" focusable="false">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                 </svg>
             </span>
-            <span class="hidden md:grid {{ $btnBase }} {{ $btnDisabled }}" aria-disabled="true">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5">
+            <span class="hidden md:grid {{ $btnBase }} {{ $btnDisabled }}" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-5 w-5" aria-hidden="true" focusable="false">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m5.25 4.5 7.5 7.5-7.5 7.5m6-15 7.5 7.5-7.5 7.5" />
                 </svg>
             </span>

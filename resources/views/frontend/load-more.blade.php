@@ -10,6 +10,8 @@
     <a href="{{ $absolute($paginator->nextPageUrl()) }}"
        wire:click.prevent="loadMore"
        rel="next"
+       wire:loading.attr="aria-busy"
+       wire:target="loadMore"
        class="{{ $class ?? 'inline-flex items-center justify-center rounded-full border border-[rgba(48,84,91,0.12)] bg-white px-6 py-3 text-sm font-semibold text-black transition hover:bg-secondary hover:text-white' }}">
         <span wire:loading.remove wire:target="loadMore">{{ Translation::get('load-more-products', 'products', 'Meer producten laden') }}</span>
         <span wire:loading wire:target="loadMore">{{ Translation::get('loading', 'products', 'Laden...') }}</span>
