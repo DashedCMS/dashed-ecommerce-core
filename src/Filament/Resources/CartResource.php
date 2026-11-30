@@ -12,6 +12,7 @@ use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
 use Illuminate\Support\Collection;
 use Filament\Schemas\Components\Section;
+use Dashed\DashedCore\Models\User;
 use Dashed\DashedEcommerceCore\Models\Cart;
 use Dashed\DashedEcommerceCore\Filament\Resources\CartResource\Pages;
 use Dashed\DashedEcommerceCore\Filament\Resources\CartResource\RelationManagers\ItemsRelationManager;
@@ -112,6 +113,20 @@ class CartResource extends Resource
                         'handorder' => __('handorder'),
                         'customer-pos' => __('customer-pos'),
                     ]),
+                Tables\Filters\SelectFilter::make('user_id')
+                    ->label(__('Gebruiker'))
+                    ->searchable()
+                    ->getSearchResultsUsing(fn (string $search): array => User::query()
+                        ->where(fn ($q) => $q->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('last_name', 'like', "%{$search}%")
+                            ->orWhere('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%"))
+                        ->whereIn('id', Cart::query()->whereNotNull('user_id')->select('user_id'))
+                        ->limit(50)
+                        ->get()
+                        ->mapWithKeys(fn (User $user) => [$user->id => trim(($user->name ?: '') . ' (' . $user->email . ')')])
+                        ->all())
+                    ->getOptionLabelUsing(fn ($value): ?string => ($user = User::find($value)) ? trim(($user->name ?: '') . ' (' . $user->email . ')') : null),
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label(__('Actief'))
                     ->placeholder(__('Alle winkelmandjes'))

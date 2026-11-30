@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.1.0 - 2026-11-30
+
+- Winkelwagens: filter op gebruiker (zoeken op voornaam, achternaam, naam of e-mail; alleen gebruikers met een winkelwagen).
+
 ## v4.238.0 - 2026-11-30
 
 - Kruimelpad van een product aanpasbaar: `Product::modifyBreadcrumbsUsing(fn (array $crumbs, Product $product): array => ...)` krijgt de kant-en-klare kruimels (Home eerst) en geeft de te gebruiken kruimels terug. Zichtbaar kruimelpad en BreadcrumbList-schema lezen allebei `breadcrumbs()`, dus één hook past beide aan. Zonder hook blijft alles gelijk. Bijvoorbeeld om de productgroep-kruimel over te slaan zodat een variant naar zijn categorie verwijst.
