@@ -4,6 +4,7 @@ namespace Dashed\DashedEcommerceCore\Services\Meta;
 
 use Throwable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
 use Dashed\DashedEcommerceCore\Models\Order;
 use Illuminate\Http\Client\ConnectionException;
@@ -139,6 +140,7 @@ class ConversionsApi
         $body = ['data' => [$event], 'access_token' => $token];
         if ($testEventCode = $settings->testEventCode()) {
             $body['test_event_code'] = $testEventCode;
+            static::logTestEvent($event);
         }
 
         try {
@@ -172,6 +174,27 @@ class ConversionsApi
     }
 
     /** Maakt tekst geldig UTF-8 en knipt op tekengrenzen af, zodat hij in een JSON-kolom past. */
+    /**
+     * Met een test event code aan: welke parameters er naar Meta gaan, in het
+     * Laravel-log. Alleen hashes en de namen van de overige velden: nooit IP,
+     * user agent of klik-ID's.
+     *
+     * @param  array<string, mixed>  $event
+     */
+    public static function logTestEvent(array $event): void
+    {
+        $userData = (array) ($event['user_data'] ?? []);
+        $plain = ['client_ip_address', 'client_user_agent', 'fbp', 'fbc'];
+
+        Log::info('Meta CAPI test event', [
+            'event_name' => $event['event_name'] ?? null,
+            'event_id' => $event['event_id'] ?? null,
+            'user_data_keys' => array_keys($userData),
+            'user_data_hashed' => array_diff_key($userData, array_flip($plain)),
+            'custom_data' => $event['custom_data'] ?? [],
+        ]);
+    }
+
     public static function clean(string $text, int $maxBytes = 500): string
     {
         return mb_strcut(mb_scrub($text, 'UTF-8'), 0, $maxBytes, 'UTF-8');
