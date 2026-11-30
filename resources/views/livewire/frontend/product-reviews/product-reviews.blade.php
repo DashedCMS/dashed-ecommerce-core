@@ -14,8 +14,8 @@
             <div class="dpr-bars">
                 @foreach($stats['distribution'] as $stars => $amount)
                     <div class="dpr-bar">
-                        <span>{{ $stars }} &#9733;</span>
-                        <span class="dpr-bar-track"><span class="dpr-bar-fill" style="width: {{ $stats['count'] ? round($amount / $stats['count'] * 100) : 0 }}%"></span></span>
+                        <span>{{ $stars }} <span aria-hidden="true">&#9733;</span><span class="dpr-sr">{{ $t('reviews-stars', 'sterren') }}</span></span>
+                        <span class="dpr-bar-track" aria-hidden="true"><span class="dpr-bar-fill" style="width: {{ $stats['count'] ? round($amount / $stats['count'] * 100) : 0 }}%"></span></span>
                         <span class="dpr-muted">{{ $amount }}</span>
                     </div>
                 @endforeach
@@ -28,7 +28,7 @@
                         @include('dashed-ecommerce-core::livewire.frontend.product-reviews.stars', ['rating' => $review->rating])
                         <strong>{{ $review->name }}</strong>
                         @if($review->verified_buyer)
-                            <span class="dpr-verified">&#10003; {{ $t('reviews-verified', 'Geverifieerde koper') }}</span>
+                            <span class="dpr-verified"><span aria-hidden="true">&#10003;</span> {{ $t('reviews-verified', 'Geverifieerde koper') }}</span>
                         @endif
                         <span class="dpr-muted">{{ ($review->approved_at ?? $review->created_at)?->format('d-m-Y') }}</span>
                     </div>

@@ -21,30 +21,33 @@
         @endif
 
         @if($submitted)
-            <p class="dpr-notice">{{ $t('questions-thanks', 'Bedankt voor je vraag. We mailen je het antwoord zodra we het weten.') }}</p>
+            <p class="dpr-notice" role="status">{{ $t('questions-thanks', 'Bedankt voor je vraag. We mailen je het antwoord zodra we het weten.') }}</p>
         @else
             <form class="dpr-form" wire:submit="submit">
                 <div class="dpr-field">
                     <label for="dpr-q-question-{{ $productId }}">{{ $t('questions-label-question', 'Je vraag') }}</label>
-                    <textarea id="dpr-q-question-{{ $productId }}" wire:model="question" required maxlength="2000"></textarea>
-                    @error('question') <div class="dpr-error">{{ $message }}</div> @enderror
+                    <textarea id="dpr-q-question-{{ $productId }}" wire:model="question" required maxlength="2000"
+                              @error('question') aria-invalid="true" aria-describedby="dpr-q-question-{{ $productId }}-error" @enderror></textarea>
+                    @error('question') <div class="dpr-error" id="dpr-q-question-{{ $productId }}-error">{{ $message }}</div> @enderror
                 </div>
                 <div class="dpr-field">
                     <label for="dpr-q-name-{{ $productId }}">{{ $t('questions-label-name', 'Je naam') }}</label>
-                    <input id="dpr-q-name-{{ $productId }}" type="text" wire:model="name" required maxlength="80" autocomplete="name">
-                    @error('name') <div class="dpr-error">{{ $message }}</div> @enderror
+                    <input id="dpr-q-name-{{ $productId }}" type="text" wire:model="name" required maxlength="80" autocomplete="name"
+                           @error('name') aria-invalid="true" aria-describedby="dpr-q-name-{{ $productId }}-error" @enderror>
+                    @error('name') <div class="dpr-error" id="dpr-q-name-{{ $productId }}-error">{{ $message }}</div> @enderror
                 </div>
                 <div class="dpr-field">
                     <label for="dpr-q-email-{{ $productId }}">{{ $t('questions-label-email', 'Je e-mailadres (niet zichtbaar, voor het antwoord)') }}</label>
-                    <input id="dpr-q-email-{{ $productId }}" type="email" wire:model="email" required maxlength="191" autocomplete="email">
-                    @error('email') <div class="dpr-error">{{ $message }}</div> @enderror
+                    <input id="dpr-q-email-{{ $productId }}" type="email" wire:model="email" required maxlength="191" autocomplete="email"
+                           @error('email') aria-invalid="true" aria-describedby="dpr-q-email-{{ $productId }}-error" @enderror>
+                    @error('email') <div class="dpr-error" id="dpr-q-email-{{ $productId }}-error">{{ $message }}</div> @enderror
                 </div>
                 <div class="dpr-hp" aria-hidden="true">
                     <label for="dpr-q-website-{{ $productId }}">Website</label>
                     <input id="dpr-q-website-{{ $productId }}" type="text" wire:model="website" tabindex="-1" autocomplete="off">
                 </div>
                 @if($retryAfter)
-                    <div class="dpr-error">{{ $t('questions-too-many', 'Je hebt net al een vraag gesteld. Probeer het over :seconds: seconden opnieuw.', ['seconds' => $retryAfter]) }}</div>
+                    <div class="dpr-error" role="alert">{{ $t('questions-too-many', 'Je hebt net al een vraag gesteld. Probeer het over :seconds: seconden opnieuw.', ['seconds' => $retryAfter]) }}</div>
                 @endif
                 <div>
                     <button type="submit" class="dpr-button" wire:loading.attr="disabled">{{ $t('questions-submit', 'Vraag versturen') }}</button>
