@@ -27,6 +27,8 @@ class ProductQuestions extends Component
     #[Locked]
     public int $productId;
 
+    /** Alleen loadMore() telt op; vanuit de browser zetten zou elke render de hele tabel ophalen. */
+    #[Locked]
     public int $limit = self::PER_PAGE;
 
     public string $name = '';
