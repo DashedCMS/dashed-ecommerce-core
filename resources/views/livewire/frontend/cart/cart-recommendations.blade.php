@@ -11,7 +11,7 @@
                        wire:key="rec-{{ $product->id }}">
                         @if(method_exists($product, 'firstImageUrl') && $product->firstImageUrl())
                             <img src="{{ $product->firstImageUrl() }}"
-                                 alt="{{ $product->name }}"
+                                 alt=""
                                  class="mb-2 aspect-square w-full rounded object-cover"
                                  loading="lazy" />
                         @endif

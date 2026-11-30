@@ -1,4 +1,4 @@
-<div>
+<div aria-live="polite">
     @if (! $this->finder)
         <p>De product finder is niet beschikbaar.</p>
     @elseif ($finished)
