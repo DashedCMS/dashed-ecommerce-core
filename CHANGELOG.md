@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.241.2 - 2026-12-01
+
+- Pakbonnen samenvoegen gebruikt het pad van de public-disk in plaats van een vast `storage/app/public`, zodat het ook werkt met een afwijkende disk-root.
+
 ## v4.241.0 - 2026-12-01
 
 - Google Ads-aankoopconversie met enhanced conversions, per site (Instellingen, Algemene Ecommerce: conversie-ID, aankooplabel, schakelaar enhanced conversions; standaard leeg en dus uit). Op de bedankpagina met marketingtoestemming, één keer per bestelling, `transaction_id` gelijk aan de GA4-purchase; e-mail, telefoon en adres gaan genormaliseerd en SHA-256-gehasht mee. Laadt `gtag.js` voor het AW-ID als dat nog niet geladen is, ook naast GTM.
