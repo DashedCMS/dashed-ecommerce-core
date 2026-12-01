@@ -67,14 +67,14 @@ class ExportSpecificPackingSlipsJob implements ShouldQueue
                     $packingSlip = Storage::disk('dashed')->get('dashed/packing-slips/packing-slip-' . $order->invoice_id . '-' . $order->hash . '.pdf');
                     $tmpRelative = 'dashed/tmp-exports/' . $this->exportId . '/packing-slip-' . $order->invoice_id . '-' . $order->hash . '.pdf';
                     Storage::disk('public')->put($tmpRelative, $packingSlip);
-                    $pdfMerger->addPDF(storage_path('app/public/' . $tmpRelative), 'all');
+                    $pdfMerger->addPDF(Storage::disk('public')->path($tmpRelative), 'all');
                 }
             }
 
             $pdfMerger->merge();
 
             Storage::disk('public')->put($filePath, '');
-            $pdfMerger->save(storage_path('app/public/' . $filePath));
+            $pdfMerger->save(Storage::disk('public')->path($filePath));
 
             // Cleanup tmp files
             Storage::disk('public')->deleteDirectory('dashed/tmp-exports/' . $this->exportId);
