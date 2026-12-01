@@ -91,6 +91,20 @@ it('zet een betaalde betaling niet op geannuleerd bij een chargeback, maar laat 
         ->and(OrderLog::where('order_id', $order->id)->where('tag', PspStatusResolver::TAG_STATUS_REGRESSION_IGNORED)->count())->toBe(1);
 });
 
+it('meldt een chargeback een keer aan de beheerders', function () {
+    \Illuminate\Support\Facades\Mail::fake();
+    $beheerder = \Dashed\DashedCore\Models\User::factory()->superadmin()->create();
+    pssRegisterFakePsp('cancelled');
+    [$order, $payment] = pssOrderWithPayment('paid', 'paid');
+
+    $this->post(route('dashed.frontend.checkout.exchange.post'), ['orderId' => $payment->psp_id])->assertOk();
+    $this->post(route('dashed.frontend.checkout.exchange.post'), ['orderId' => $payment->psp_id.'?nogmaals'])->assertOk();
+    PspStatusResolver::apply($payment->fresh(), $order->fresh(), true);
+
+    expect($beheerder->notifications()->count())->toBe(1)
+        ->and($beheerder->notifications()->first()->data['title'])->toContain('chargeback');
+});
+
 it('verwerkt een gewone overgang van pending naar paid nog steeds', function () {
     pssRegisterFakePsp('paid');
     [$order, $payment] = pssOrderWithPayment('pending', 'pending');

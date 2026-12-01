@@ -2,7 +2,13 @@
 
 namespace Dashed\DashedEcommerceCore\Services\Payments;
 
+use Dashed\DashedCore\Classes\Mails;
+use Dashed\DashedCore\Models\User;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
+use Dashed\DashedCore\Mail\NotificationMail;
 use Dashed\DashedEcommerceCore\Models\Order;
+use Filament\Notifications\Notification as FilamentNotification;
 use Dashed\DashedEcommerceCore\Models\OrderLog;
 use Dashed\DashedEcommerceCore\Models\OrderPayment;
 use Dashed\DashedEcommerceCore\Events\Orders\PaymentRefundReportedEvent;
@@ -78,6 +84,10 @@ class PspStatusResolver
                     ]),
                 );
 
+                if ($newStatus === 'cancelled') {
+                    self::notifyChargeback($payment, $order, (string) $pspId);
+                }
+
                 return null;
             }
 
@@ -91,5 +101,36 @@ class PspStatusResolver
         }
 
         return null;
+    }
+
+    /**
+     * Een geannuleerd gemelde betaling die al betaald was, is meestal een
+     * chargeback: geld dat terug is bij de klant. Dat mag niet alleen in de
+     * orderlog staan. Eén melding per betaling, mail naar de
+     * beheerdersadressen en een bel voor iedereen met paneeltoegang.
+     */
+    protected static function notifyChargeback(OrderPayment $payment, Order $order, string $pspId): void
+    {
+        if (! Cache::add('psp-chargeback-notified:'.$payment->id, true, now()->addDays(30))) {
+            return;
+        }
+
+        $title = __('Mogelijke chargeback op bestelling :bestelling', ['bestelling' => $order->invoice_id ?: $order->id]);
+        $body = __(':psp meldt de betaling van :bedrag als geannuleerd, terwijl hij al betaald was. De bestelling blijft betaald. Kijk in het dashboard van de betaalprovider of er een chargeback is.', [
+            'psp' => $pspId,
+            'bedrag' => '€'.number_format((float) $payment->amount, 2, ',', '.'),
+        ]);
+
+        rescue(function () use ($title, $body) {
+            foreach (Mails::getAdminNotificationEmails() as $email) {
+                Mail::to($email)->send(new NotificationMail($body, $title));
+            }
+        }, report: false);
+
+        rescue(function () use ($title, $body) {
+            foreach (User::query()->panelUsers()->get() as $admin) {
+                FilamentNotification::make()->title($title)->body($body)->danger()->sendToDatabase($admin);
+            }
+        }, report: false);
     }
 }

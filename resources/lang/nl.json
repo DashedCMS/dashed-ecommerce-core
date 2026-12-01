@@ -2719,5 +2719,7 @@
     "Zonder e-mailadres op de offerte kan er geen betaallink gemaild worden.": "Zonder e-mailadres op de offerte kan er geen betaallink gemaild worden.",
     "Zonder EAN": "Zonder EAN",
     "Zou nu vuren voor": "Zou nu vuren voor",
-    "Zo worden de codes verdeeld als je nu op Toewijzen klikt.": "Zo worden de codes verdeeld als je nu op Toewijzen klikt."
+    "Zo worden de codes verdeeld als je nu op Toewijzen klikt.": "Zo worden de codes verdeeld als je nu op Toewijzen klikt.",
+    "Mogelijke chargeback op bestelling :bestelling": "Mogelijke chargeback op bestelling :bestelling",
+    ":psp meldt de betaling van :bedrag als geannuleerd, terwijl hij al betaald was. De bestelling blijft betaald. Kijk in het dashboard van de betaalprovider of er een chargeback is.": ":psp meldt de betaling van :bedrag als geannuleerd, terwijl hij al betaald was. De bestelling blijft betaald. Kijk in het dashboard van de betaalprovider of er een chargeback is."
 }
