@@ -18,6 +18,9 @@ use Dashed\DashedEcommerceCore\Services\Payments\ReturnPaymentLookup;
 
 class TransactionController extends Controller
 {
+    /** Hoe lang de exchange wacht op een lopende statuscontrole van dezelfde bestelling. */
+    public const EXCHANGE_LOCK_WAIT_SECONDS = 5;
+
     public function complete(Request $request)
     {
         // Op de hash van de betaling, psp_id alleen kort na het betalen. Zie
@@ -118,23 +121,29 @@ class TransactionController extends Controller
         $lock = Cache::lock('order.check-payment.' . $order->id, 10);
 
         try {
-            if ($lock->get()) {
-                if ($orderPayment->psp == 'own') {
-                    // Alleen een order die nog op pending staat. Een herhaalde
-                    // aanroep met dezelfde hash (bijvoorbeeld op een deels of
-                    // helemaal betaalde order op rekening) mag hem niet
-                    // terugzetten naar waiting_for_confirmation.
-                    if ($order->status === 'pending') {
-                        $order->changeStatus('waiting_for_confirmation');
-                    }
-                } else {
-                    PspStatusResolver::apply($orderPayment, $order, true);
+            // Wachten op de lock in plaats van hem overslaan: de klantpagina
+            // houdt hem vast op precies het moment dat de exchange met
+            // "betaald" binnenkomt. Overslaan en toch "TRUE|" antwoorden liet
+            // de idempotentie-middleware de aanroep op geslaagd zetten, en
+            // Pay. probeerde hem dan nooit opnieuw.
+            $lock->block(self::EXCHANGE_LOCK_WAIT_SECONDS);
+
+            if ($orderPayment->psp == 'own') {
+                // Alleen een order die nog op pending staat. Een herhaalde
+                // aanroep met dezelfde hash (bijvoorbeeld op een deels of
+                // helemaal betaalde order op rekening) mag hem niet
+                // terugzetten naar waiting_for_confirmation.
+                if ($order->status === 'pending') {
+                    $order->changeStatus('waiting_for_confirmation');
                 }
+            } else {
+                PspStatusResolver::apply($orderPayment, $order, true);
             }
         } catch (LockTimeoutException $e) {
             OrderLog::createLog(orderId: $order->id, note: 'Order status could not be updated due to a lock timeout exception');
 
-            return 'timeout exception';
+            // Geen "TRUE|": de PSP moet het later opnieuw proberen.
+            return response('FALSE| Locked, retry later', 503);
         } finally {
             $lock->release();
         }

@@ -67,6 +67,7 @@
     ":prijs. Gaat vanzelf aan zodra alle producten geannuleerd worden: bij een volledige annulering krijgt de klant de verzendkosten terug.": ":prijs. Gaat vanzelf aan zodra alle producten geannuleerd worden: bij een volledige annulering krijgt de klant de verzendkosten terug.",
     ":product uitsluiten?": ":product uitsluiten?",
     ":product zakte :procent%": ":product zakte :procent%",
+    ":psp meldt :status op betaling :betaling, die al betaald is. De betaling blijft betaald; controleer bij een chargeback het dashboard van de betaalprovider.": ":psp meldt :status op betaling :betaling, die al betaald is. De betaling blijft betaald; controleer bij een chargeback het dashboard van de betaalprovider.",
     ":toegewezen codes toegewezen, :plaatshouders plaatshouders, :geblokkeerd producten wachten op ontbrekende velden.": ":toegewezen codes toegewezen, :plaatshouders plaatshouders, :geblokkeerd producten wachten op ontbrekende velden.",
     ":variant maakt :aandeel% van de omzet van deze groep, terwijl er :aantal varianten zijn. Er verkochten er :verkocht.": ":variant maakt :aandeel% van de omzet van deze groep, terwijl er :aantal varianten zijn. Er verkochten er :verkocht.",
     ":waarde retour": ":waarde retour",

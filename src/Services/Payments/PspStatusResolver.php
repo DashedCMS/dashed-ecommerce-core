@@ -26,6 +26,8 @@ class PspStatusResolver
 {
     public const TAG_REFUND_REPORTED = 'order.psp-refund-reported';
 
+    public const TAG_STATUS_REGRESSION_IGNORED = 'order.psp-status-regression-ignored';
+
     /**
      * Haalt de status op bij de PSP van deze betaling en zet hem door.
      *
@@ -33,7 +35,8 @@ class PspStatusResolver
      *                                   de lus; de klantpagina's doen dat er
      *                                   zelf na, samen met de GA-hit.
      * @return string|null de nieuwe status van de betaling, of null als er
-     *                     niets is doorgezet (onbekende PSP of terugbetaling)
+     *                     niets is doorgezet (onbekende PSP, terugbetaling, of
+     *                     een betaalde betaling die terug zou vallen)
      */
     public static function apply(OrderPayment $payment, Order $order, bool $changeOrderStatus): ?string
     {
@@ -55,6 +58,25 @@ class PspStatusResolver
                 );
 
                 PaymentRefundReportedEvent::dispatch($payment);
+
+                return null;
+            }
+
+            // Betaald is eindstand. Een PSP die daarna pending of geannuleerd
+            // meldt, is een statusopvraag die mislukte (Pay.nl geeft dan
+            // 'pending') of een chargeback (bij Pay.nl een code onder nul).
+            // Doorzetten haalde de betaling stil uit de betaalde som; nu blijft
+            // hij staan en komt er een spoor op de bestelling.
+            if ($payment->status === 'paid' && in_array($newStatus, ['pending', 'cancelled'], true)) {
+                OrderLog::createLog(
+                    orderId: $order->id,
+                    tag: self::TAG_STATUS_REGRESSION_IGNORED,
+                    note: __(':psp meldt :status op betaling :betaling, die al betaald is. De betaling blijft betaald; controleer bij een chargeback het dashboard van de betaalprovider.', [
+                        'psp' => $pspId,
+                        'status' => $newStatus,
+                        'betaling' => $payment->id,
+                    ]),
+                );
 
                 return null;
             }
