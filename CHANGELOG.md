@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.241.3 - 2026-12-01
+
+- Voorbeeldteksten van de Google Ads- en Meta-velden en het mailblok Bijbestellen zijn vertaalbaar; ontbrekende Engelse vertalingen aangevuld.
+
 ## v4.241.2 - 2026-12-01
 
 - Pakbonnen samenvoegen gebruikt het pad van de public-disk in plaats van een vast `storage/app/public`, zodat het ook werkt met een afwijkende disk-root.
