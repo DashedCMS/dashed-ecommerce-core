@@ -49,7 +49,10 @@ class TransactionController extends Controller
             if ($lock->get()) {
                 // Terugbetaald: de betaling blijft 'paid', de creditorder van de
                 // retour krijgt de terugbetaling. Zie PspStatusResolver.
-                $newPaymentStatus = PspStatusResolver::apply($orderPayment, $order, false);
+                // Een PSP die even niet antwoordt mag de klant geen foutpagina
+                // geven: dan blijft de huidige status staan en zet de exchange
+                // hem later goed.
+                $newPaymentStatus = rescue(fn () => PspStatusResolver::apply($orderPayment, $order, false));
 
                 if ($newPaymentStatus !== null) {
                     $order->changeStatus($newPaymentStatus);

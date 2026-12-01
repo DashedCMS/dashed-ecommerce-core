@@ -50,7 +50,10 @@ class ViewOrder extends Component
             if ($lock->get()) {
                 // Dezelfde route als de exchange en de complete-pagina: bij een
                 // gemelde terugbetaling blijft de betaling staan. Zie PspStatusResolver.
-                $newPaymentStatus = PspStatusResolver::apply($orderPayment, $order, false);
+                // Een PSP die even niet antwoordt mag de klant geen foutpagina
+                // geven: dan blijft de huidige status staan en zet de exchange
+                // hem later goed.
+                $newPaymentStatus = rescue(fn () => PspStatusResolver::apply($orderPayment, $order, false));
 
                 if ($newPaymentStatus !== null) {
                     $order->changeStatus($newPaymentStatus);
