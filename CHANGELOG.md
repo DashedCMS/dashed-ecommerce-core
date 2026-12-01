@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.241.4 - 2026-12-01
+
+- Orderlijst: start- en einddatum zijn leeg als je de lijst gewoon opent. Een doorklik (bv. vanuit statistieken per betaalmethode) zette ze in de sessie, waarna ze bij elk volgend bezoek bleven staan. Andere onthouden filters blijven.
+
 ## v4.241.3 - 2026-12-01
 
 - Voorbeeldteksten van de Google Ads- en Meta-velden en het mailblok Bijbestellen zijn vertaalbaar; ontbrekende Engelse vertalingen aangevuld.

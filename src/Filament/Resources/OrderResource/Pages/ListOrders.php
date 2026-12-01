@@ -34,6 +34,37 @@ class ListOrders extends ListRecords
      */
     protected bool $countingReturns = false;
 
+    /** Date filters that only a link (?filters=...) sets; opening the list plainly leaves them empty. */
+    public const LINK_ONLY_FILTERS = ['start_date', 'end_date'];
+
+    /**
+     * The list remembers its filters in the session. A drill-down link (e.g. payment method statistics) sets a start
+     * and end date, which then stuck on every later visit. Opened without filters in the URL, the dates are cleared
+     * before the session filters are loaded (Robin 1-12-2026: leave them empty).
+     */
+    public function mount(): void
+    {
+        if (! request()->has('filters')) {
+            $key = self::filtersSessionKey();
+            $filters = session()->get($key);
+
+            if (is_array($filters) && array_intersect_key($filters, array_flip(self::LINK_ONLY_FILTERS)) !== []) {
+                session()->put($key, array_diff_key($filters, array_flip(self::LINK_ONLY_FILTERS)));
+            }
+        }
+
+        parent::mount();
+    }
+
+    /**
+     * Same key as getTableFiltersSessionKey(), which needs the table that is only built after mount (the list has
+     * no table identifier and no tenant).
+     */
+    public static function filtersSessionKey(): string
+    {
+        return 'filament.tables.'.hash('sha256', static::class).'.filters';
+    }
+
     protected function getHeaderActions(): array
     {
         $failedCount = collect(ecommerce()->shippingLabelProviders())
