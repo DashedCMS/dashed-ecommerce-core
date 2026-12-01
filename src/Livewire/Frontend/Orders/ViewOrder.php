@@ -13,6 +13,7 @@ use Dashed\DashedEcommerceCore\Classes\TikTokHelper;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Dashed\DashedEcommerceCore\Classes\PhoneNormalizer;
 use Dashed\DashedEcommerceCore\Services\Meta\MetaBrowserPayload;
+use Dashed\DashedEcommerceCore\Services\GoogleAds\GoogleAdsConversion;
 use Dashed\DashedEcommerceCore\Services\Payments\PspStatusResolver;
 use Dashed\DashedEcommerceCore\Services\Payments\ReturnPaymentLookup;
 
@@ -131,7 +132,10 @@ class ViewOrder extends Component
                 ],
             ];
 
-            $this->dispatch('orderPaid', array_merge(MetaBrowserPayload::forOrder($this->order), [
+            // Alleen met conversie-ID, label en marketingtoestemming; zie GoogleAdsConversion.
+            $googleAds = GoogleAdsConversion::forOrder($this->order, request());
+
+            $this->dispatch('orderPaid', array_merge(MetaBrowserPayload::forOrder($this->order), $googleAds ? ['googleAds' => $googleAds] : [], [
                 'orderId' => $this->order->id,
                 'total' => number_format($this->order->total, 2, '.', ''),
                 'discountCode' => $this->order->discountCode ? $this->order->discountCode->code : '',

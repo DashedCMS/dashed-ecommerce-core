@@ -40,6 +40,11 @@
 
     $googleTagmanagerEnabled = !empty($googleTagmanagerId);
 
+    // Google Ads-aankoopconversie: de code staat alleen in de pagina als de site
+    // een conversie-ID en label heeft. Of er echt gemeten wordt, beslist de
+    // bedankpagina per order (toestemming, één keer per order).
+    $googleAdsEnabled = \Dashed\DashedEcommerceCore\Services\GoogleAds\GoogleAdsConversion::enabled();
+
     $googleMerchantCenterId = $tracking['google_merchant_center_id'] ?? null;
     $enableGmcReviewSurvey = $tracking['enable_google_merchant_center_review_survey'] ?? false;
     $googleReviewSurveyEnabled = !empty($googleMerchantCenterId) && $enableGmcReviewSurvey;
@@ -334,8 +339,52 @@
             }
         });
 
+        @if($googleAdsEnabled)
+        // Google Ads-conversie via gtag.js. Bewust gtag.js en geen dataLayer-event
+        // voor GTM: dat event doet niets tot iemand in de GTM-container een tag
+        // bouwt, en gtag.js werkt naast GTM op dezelfde dataLayer. Staat gtag.js
+        // er al (GA4), dan laadt het Ads-ID daarin mee; anders wordt het geladen.
+        // De payload komt alleen mee met marketingtoestemming en maar één keer per
+        // order; transaction_id ontdubbelt bij Google Ads zelf.
+        const sendGoogleAdsConversion = (ads) => {
+            if (!ads || !ads.conversionId || !ads.sendTo) {
+                return;
+            }
+            window.dataLayer = window.dataLayer || [];
+            if (typeof window.gtag !== 'function') {
+                window.gtag = function () {
+                    window.dataLayer.push(arguments);
+                };
+            }
+            if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]:not([type="text/plain"])')) {
+                window.gtag('js', new Date());
+                const script = document.createElement('script');
+                script.async = true;
+                script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ads.conversionId);
+                document.head.appendChild(script);
+            }
+            window.gtag('config', ads.conversionId, ads.userData ? {allow_enhanced_conversions: true} : {});
+            if (ads.userData) {
+                window.gtag('set', 'user_data', ads.userData);
+            }
+            window.gtag('event', 'conversion', {
+                send_to: ads.sendTo,
+                value: parseFloat(ads.value) || 0,
+                currency: ads.currency || 'EUR',
+                transaction_id: String(ads.transactionId),
+            });
+        };
+
+        @endif
         Livewire.on('orderPaid', (event) => {
             const payload = event[0];
+            @if($googleAdsEnabled)
+
+            try {
+                sendGoogleAdsConversion(payload && payload.googleAds);
+            } catch (e) {
+            }
+            @endif
 
             setTimeout(() => {
                 if (tracking.facebook && typeof fbq !== 'undefined') {

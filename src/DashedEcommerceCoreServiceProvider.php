@@ -814,8 +814,8 @@ MARKDOWN,
 
         cms()->registerSettingsDocs(
             page: \Dashed\DashedEcommerceCore\Filament\Pages\Settings\DefaultEcommerceSettingsPage::class,
-            title: 'Google Merchant Center instellingen',
-            intro: 'Koppel je webshop aan Google Merchant Center om producten te tonen in Google Shopping en om Google klantbeoordelingen te verzamelen. Deze instellingen kun je per site instellen.',
+            title: 'Google Merchant Center en Google Ads instellingen',
+            intro: 'Koppel je webshop aan Google Merchant Center om producten te tonen in Google Shopping en om Google klantbeoordelingen te verzamelen, en meet aankopen als Google Ads-conversie. Deze instellingen kun je per site instellen.',
             sections: [
                 [
                     'heading' => 'Wat kun je hier instellen?',
@@ -829,11 +829,24 @@ Op deze pagina koppel je de basis-integratie met Google Merchant Center:
 Je hebt zelf een actief Google Merchant Center account nodig en moet daar de productfeed en het programma voor klantbeoordelingen aanzetten.
 MARKDOWN,
                 ],
+                [
+                    'heading' => 'Google Ads-conversie',
+                    'body' => <<<MARKDOWN
+Vul je een conversie-ID en een conversielabel in, dan meet de bedankpagina elke betaalde bestelling als Google Ads-aankoop, met het orderbedrag en het ordernummer als transactie-ID. Dat gebeurt maar één keer per bestelling, ook als de klant de pagina herlaadt, en alleen met marketingtoestemming van de bezoeker.
+
+Het werkt ook als de site alleen Google Tag Manager gebruikt: de Google-tag voor het Ads-ID wordt dan zelf geladen. Heb je in Tag Manager al een eigen Google Ads-aankooptag, haal die dan weg of laat hem staan; door het gedeelde transactie-ID telt Google Ads een aankoop maar één keer.
+
+Met enhanced conversions gaan e-mail, telefoon en adres van de bestelling gehasht mee, zodat Google meer aankopen aan een klik kan koppelen. Zet enhanced conversions ook aan bij de conversieactie in Google Ads, met de Google-tag als methode.
+MARKDOWN,
+                ],
             ],
             fields: [
                 'Merchant Center ID' => 'Het ID van jouw Google Merchant Center account. Te vinden bovenaan in Merchant Center, vaak een nummer van 8 tot 10 cijfers.',
                 'Klantbeoordelingen survey' => 'Aan zorgt dat klanten na een bestelling automatisch een mail krijgen van Google met het verzoek om de winkel te beoordelen. Activeer eerst het programma in Merchant Center.',
                 'Klantbeoordelingen badge' => 'Aan toont de Google klantbeoordelingen badge op je website zodra je genoeg reviews hebt verzameld (Google hanteert een minimum aantal).',
+                'Google Ads conversie-ID' => 'Begint met AW-, gevolgd door cijfers. Te vinden in Google Ads bij Doelen, Conversies, de aankoopactie, Tag instellen. Leeg betekent uit.',
+                'Google Ads conversielabel voor aankopen' => 'Het deel na de schuine streep in send_to (AW-123456789/dit-deel). Zonder label wordt er niets gemeten.',
+                'Enhanced conversions aanzetten' => 'Stuurt gehashte klantgegevens van de bestelling mee voor een betere koppeling aan advertentieklikken.',
             ],
         );
 

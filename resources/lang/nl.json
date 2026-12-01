@@ -2721,5 +2721,11 @@
     "Zou nu vuren voor": "Zou nu vuren voor",
     "Zo worden de codes verdeeld als je nu op Toewijzen klikt.": "Zo worden de codes verdeeld als je nu op Toewijzen klikt.",
     "Mogelijke chargeback op bestelling :bestelling": "Mogelijke chargeback op bestelling :bestelling",
-    ":psp meldt de betaling van :bedrag als geannuleerd, terwijl hij al betaald was. De bestelling blijft betaald. Kijk in het dashboard van de betaalprovider of er een chargeback is.": ":psp meldt de betaling van :bedrag als geannuleerd, terwijl hij al betaald was. De bestelling blijft betaald. Kijk in het dashboard van de betaalprovider of er een chargeback is."
+    ":psp meldt de betaling van :bedrag als geannuleerd, terwijl hij al betaald was. De bestelling blijft betaald. Kijk in het dashboard van de betaalprovider of er een chargeback is.": ":psp meldt de betaling van :bedrag als geannuleerd, terwijl hij al betaald was. De bestelling blijft betaald. Kijk in het dashboard van de betaalprovider of er een chargeback is.",
+    "Google Ads conversie-ID": "Google Ads conversie-ID",
+    "Te vinden in Google Ads bij Doelen, Conversies, de aankoopactie, Tag instellen. Leeg laten zet de Google Ads-conversie uit.": "Te vinden in Google Ads bij Doelen, Conversies, de aankoopactie, Tag instellen. Leeg laten zet de Google Ads-conversie uit.",
+    "Google Ads conversielabel voor aankopen": "Google Ads conversielabel voor aankopen",
+    "Het deel na de schuine streep in send_to, bijvoorbeeld AbC-D_efG-h12_34-567.": "Het deel na de schuine streep in send_to, bijvoorbeeld AbC-D_efG-h12_34-567.",
+    "Enhanced conversions aanzetten": "Enhanced conversions aanzetten",
+    "Stuurt e-mail, telefoon en adres van de bestelling gehasht (SHA-256) mee met de aankoopconversie. Zet enhanced conversions ook aan bij de conversieactie in Google Ads. Alleen met marketingtoestemming van de bezoeker.": "Stuurt e-mail, telefoon en adres van de bestelling gehasht (SHA-256) mee met de aankoopconversie. Zet enhanced conversions ook aan bij de conversieactie in Google Ads. Alleen met marketingtoestemming van de bezoeker."
 }
