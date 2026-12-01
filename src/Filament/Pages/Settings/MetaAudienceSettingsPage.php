@@ -75,7 +75,7 @@ class MetaAudienceSettingsPage extends Page implements HasSchemas
                         ->helperText(__('Zet nieuwsbrieflijsten, segmenten en prijsgroepen elke nacht als Custom Audience naar Meta, gehasht. Alleen contacten met een actieve aanmelding voor de nieuwsbrief gaan mee; geblokkeerde adressen en Bol-klanten nooit.')),
                     TextInput::make("meta_audiences_ad_account_id_{$id}")
                         ->label(__('Advertentieaccount-ID'))
-                        ->placeholder('act_1234567890')
+                        ->placeholder(__('act_1234567890'))
                         ->helperText(__('Te vinden in Ads Manager. Met of zonder act_ ervoor.')),
                     TextInput::make("meta_audiences_access_token_{$id}")
                         ->label(__('Toegangstoken'))

@@ -66,7 +66,7 @@ class DefaultEcommerceSettingsPage extends Page
                     ->columnSpanFull(),
                 TextInput::make("google_ads_conversion_id_{$site['id']}")
                     ->label(__('Google Ads conversie-ID'))
-                    ->placeholder('AW-123456789')
+                    ->placeholder(__('AW-123456789'))
                     ->helperText(__('Te vinden in Google Ads bij Doelen, Conversies, de aankoopactie, Tag instellen. Leeg laten zet de Google Ads-conversie uit.'))
                     ->regex(GoogleAdsConversion::CONVERSION_ID_INPUT_PATTERN)
                     ->maxLength(32),

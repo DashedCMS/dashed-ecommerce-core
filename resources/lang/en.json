@@ -2718,5 +2718,18 @@
     "Zonder e-mailadres op de offerte kan er geen betaallink gemaild worden.": "Without an email address on the quote, no payment link can be emailed.",
     "Zonder EAN": "Without EAN",
     "Zou nu vuren voor": "Would fire now for",
-    "Zo worden de codes verdeeld als je nu op Toewijzen klikt.": "This is how the codes will be distributed if you click Assign now."
+    "Zo worden de codes verdeeld als je nu op Toewijzen klikt.": "This is how the codes will be distributed if you click Assign now.",
+    "AW-123456789": "AW-123456789",
+    "act_1234567890": "act_1234567890",
+    "Nog iets vergeten? Voeg het toe zonder verzendkosten": "Forgot something? Add it without shipping costs",
+    "Bekijk wat er nog bij kan": "See what else you can add",
+    ":psp meldt :status op betaling :betaling, die al betaald is. De betaling blijft betaald; controleer bij een chargeback het dashboard van de betaalprovider.": ":psp reports :status on payment :betaling, which has already been paid. The payment stays paid; in case of a chargeback, check the payment provider's dashboard.",
+    "Mogelijke chargeback op bestelling :bestelling": "Possible chargeback on order :bestelling",
+    ":psp meldt de betaling van :bedrag als geannuleerd, terwijl hij al betaald was. De bestelling blijft betaald. Kijk in het dashboard van de betaalprovider of er een chargeback is.": ":psp reports the payment of :bedrag as cancelled, although it was already paid. The order stays paid. Check the payment provider's dashboard for a chargeback.",
+    "Google Ads conversie-ID": "Google Ads conversion ID",
+    "Te vinden in Google Ads bij Doelen, Conversies, de aankoopactie, Tag instellen. Leeg laten zet de Google Ads-conversie uit.": "Found in Google Ads under Goals, Conversions, the purchase action, Set up tag. Leaving it empty turns off the Google Ads conversion.",
+    "Google Ads conversielabel voor aankopen": "Google Ads conversion label for purchases",
+    "Het deel na de schuine streep in send_to, bijvoorbeeld AbC-D_efG-h12_34-567.": "The part after the slash in send_to, for example AbC-D_efG-h12_34-567.",
+    "Enhanced conversions aanzetten": "Enable enhanced conversions",
+    "Stuurt e-mail, telefoon en adres van de bestelling gehasht (SHA-256) mee met de aankoopconversie. Zet enhanced conversions ook aan bij de conversieactie in Google Ads. Alleen met marketingtoestemming van de bezoeker.": "Sends the order's email, phone and address hashed (SHA-256) with the purchase conversion. Also turn on enhanced conversions for the conversion action in Google Ads. Only with the visitor's marketing consent."
 }

@@ -32,10 +32,10 @@ class OrderAddOnOfferBlock extends EmailBlock
             ->schema([
                 TextInput::make('title')
                     ->label(__('Titel'))
-                    ->placeholder('Nog iets vergeten? Voeg het toe zonder verzendkosten'),
+                    ->placeholder(__('Nog iets vergeten? Voeg het toe zonder verzendkosten')),
                 TextInput::make('button_label')
                     ->label(__('Knoptekst'))
-                    ->placeholder('Bekijk wat er nog bij kan'),
+                    ->placeholder(__('Bekijk wat er nog bij kan')),
             ]);
     }
 
