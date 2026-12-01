@@ -2,6 +2,14 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.241.0 - 2026-12-01
+
+- Google Ads-aankoopconversie met enhanced conversions, per site (Instellingen, Algemene Ecommerce: conversie-ID, aankooplabel, schakelaar enhanced conversions; standaard leeg en dus uit). Op de bedankpagina met marketingtoestemming, één keer per bestelling, `transaction_id` gelijk aan de GA4-purchase; e-mail, telefoon en adres gaan genormaliseerd en SHA-256-gehasht mee. Laadt `gtag.js` voor het AW-ID als dat nog niet geladen is, ook naast GTM.
+- Betalingen: een al betaalde betaling valt niet meer terug naar pending of geannuleerd als de PSP dat meldt (mislukte statusopvraag of chargeback); er komt een orderlog `order.psp-status-regression-ignored` en bij geannuleerd één mail en bel aan de beheerders. De exchange wacht tot vijf seconden op een lopende statuscontrole en geeft bij een time-out een 503 (vereist dashed-core ≥ v4.134.0, anders wordt de herkansing niet verwerkt). De terugkeer- en orderpagina geven geen foutpagina meer als de PSP even niet antwoordt.
+- llms.txt: de publieke productcategorieën op het hoogste niveau (via de haak van dashed-core ≥ v4.134.0).
+- Security: `$limit` op ProductReviews en ProductQuestions is `#[Locked]`, de voorbeeldlink van een offerte verloopt na een dag, en de klantnaam in de aanhef van de bevestigings-, pre-order- en annuleringsmail wordt geëscapet.
+- Toegankelijkheid: paginering, offerte-akkoord (labels, fouten, getypte handtekening achter config), proforma-checkout (autocomplete, radiogroepen, focus), retourformulieren, reviews en productvragen, voorraadmelding, aanbevelingen, productfinder en betaalpagina's.
+
 ## v4.240.0 - 2026-11-30
 
 - Meta Conversions API, Contact: telefoon en naam uit de formulierinzending gaan gehasht mee (`ph`, `fn`, `ln`). Velden worden herkend aan hun label in elke taal (telefoon/phone/rufnummer, naam/voornaam/achternaam) of input_type `tel`; een nummer zonder landcode krijgt het land van de taal (`MetaHasher::phoneCountryForLocale`). Nieuw: `Services\Meta\FormSubmissionUserData`, `MetaHasher::fullName()`.
