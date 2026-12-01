@@ -5,6 +5,7 @@ namespace Dashed\DashedEcommerceCore\Jobs;
 use Illuminate\Bus\Queueable;
 use Illuminate\Cache\NullStore;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Dashed\DashedCore\Classes\Locales;
@@ -123,6 +124,10 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
         }
 
         foreach ($products as $product) {
+            if (! $this->productStillExists($product)) {
+                continue;
+            }
+
             DB::transaction(function () use (
                 $product,
                 $categories,
@@ -238,6 +243,13 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
                 Cache::forget('product-' . $product->id . '-url-' . $locale . '-force-no');
             }
 
+            // Het product kan tijdens deze job definitief verwijderd zijn (bijv. een
+            // tijdelijk outletproduct): dan geen feedrij schrijven, anders faalt de
+            // upsert op de foreign key en stopt de hele job.
+            if (! $this->productStillExists($product)) {
+                continue;
+            }
+
             // Cadeaubonnen horen niet in de productfeed (Channable, resellers):
             // geen feedrij, en een eerder geschreven rij verdwijnt.
             if ($product->isGiftcardProduct()) {
@@ -263,17 +275,26 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
                     continue;
                 }
 
-                DB::table('dashed__product_feed_data')->upsert(
-                    [[
-                        'product_id' => $product->id,
-                        'locale' => $locale,
-                        'payload' => $json,
-                        'updated_at' => now(),
-                        'created_at' => now(),
-                    ]],
-                    ['product_id', 'locale'],
-                    ['payload', 'updated_at']
-                );
+                try {
+                    DB::table('dashed__product_feed_data')->upsert(
+                        [[
+                            'product_id' => $product->id,
+                            'locale' => $locale,
+                            'payload' => $json,
+                            'updated_at' => now(),
+                            'created_at' => now(),
+                        ]],
+                        ['product_id', 'locale'],
+                        ['payload', 'updated_at']
+                    );
+                } catch (QueryException $e) {
+                    // Verwijderd tussen de controle hierboven en deze schrijfactie.
+                    if ($this->productStillExists($product)) {
+                        throw $e;
+                    }
+
+                    break;
+                }
             }
             App::setLocale($originalLocale);
         }
@@ -370,6 +391,11 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
         if (class_exists(CacheInvalidator::class)) {
             CacheInvalidator::flushSite();
         }
+    }
+
+    private function productStillExists(Product $product): bool
+    {
+        return DB::table('dashed__products')->where('id', $product->id)->exists();
     }
 
     /**

@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.241.5 - 2026-12-01
+
+- Productinformatie bijwerken: een product dat tijdens de job definitief is verwijderd (bv. een tijdelijk outletproduct) wordt overgeslagen. De feed-upsert faalde daar op de foreign key en stopte de hele job.
+
 ## v4.241.4 - 2026-12-01
 
 - Orderlijst: start- en einddatum zijn leeg als je de lijst gewoon opent. Een doorklik (bv. vanuit statistieken per betaalmethode) zette ze in de sessie, waarna ze bij elk volgend bezoek bleven staan. Andere onthouden filters blijven.
