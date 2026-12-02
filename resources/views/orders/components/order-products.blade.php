@@ -43,6 +43,9 @@
                                             {{ trim(($line['production']['by'] ?? '') . ' ' . ($line['production']['at'] ?? '')) }}
                                         </span>
                                     @endif
+                                    @foreach($line['components'] ?? [] as $lineComponent)
+                                        @livewire($lineComponent, ['orderProduct' => $line['order_product']], key('order-product-line-' . $lineComponent . '-' . $line['production']['id']))
+                                    @endforeach
                                 </div>
                             @endif
                         </div>

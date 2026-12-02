@@ -105,7 +105,10 @@ class OrderProductsList extends Component implements HasSchemas
                 'quantity' => $orderProduct->quantity,
                 'price' => CurrencyHelper::formatPrice($orderProduct->price),
                 'original' => $orderProduct->discount > 0 ? CurrencyHelper::formatPrice($orderProduct->price + $orderProduct->discount) : null,
-                'production' => $this->productionLine($orderProduct),
+                'production' => $production = $this->productionLine($orderProduct),
+                'order_product' => $orderProduct,
+                // Extra Livewire components per line (next to the production button), e.g. a print button.
+                'components' => $production ? $this->lineComponents() : [],
             ];
         }
 
@@ -131,6 +134,17 @@ class OrderProductsList extends Component implements HasSchemas
             'user' => $orderProduct->production_ready_by ? $orderProduct->productionReadyBy : null,
             'at' => $orderProduct->production_ready_at?->timezone(config('app.timezone'))->format('d-m-Y H:i'),
         ];
+    }
+
+    /**
+     * Livewire component names registered with ecommerce()->builder('orderProductLineComponents', [...]).
+     * Each one is rendered per product line with the parameter `orderProduct`.
+     *
+     * @return list<string>
+     */
+    private function lineComponents(): array
+    {
+        return array_values(array_unique(array_filter((array) ecommerce()->builder('orderProductLineComponents'), 'is_string')));
     }
 
     /** Meldt een regel klaar of weer niet klaar (wisselt de printstatus). */
