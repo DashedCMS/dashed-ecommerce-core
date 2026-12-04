@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.243.1 - 2026-12-04
+
+- Factuurweergave met `hideShopDetails`: regel "Totaal excl. btw" boven de btw. Zonder korting vervalt het subtotaal, dat herhaalde alleen het totaal. Andere facturen zijn ongewijzigd.
+
 ## v4.243.0 - 2026-12-04
 
 - Factuurweergave: nieuwe weergavevariabelen `hideShopDetails` (geen bankrekening, betaal-QR en website, voor verkoopkanalen als bol) en `deliveryDate` (kolom Leverdatum). Zonder die variabelen verandert er niets. Eigen overrides van `invoices/invoice.blade.php` moeten dit overnemen.

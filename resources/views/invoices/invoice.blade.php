@@ -228,6 +228,10 @@
     <div class="order">
         <h2>{{ Translation::get('totals', 'invoice', 'Totalen') }}</h2>
 
+        @if($hideShopDetails && ! $isExVat)
+            <p class="total">{{ Translation::get('total-ex-vat-marketplace', 'invoice', 'Totaal excl. btw') . ': ' . CurrencyHelper::formatPriceForPDF($order->total - $order->btw, 'EUR', true) }}</p>
+        @endif
+
         @if($order->vat_reverse_charge)
             <p class="total">
                 {{ Translation::get('vat-shifted', 'invoice', 'BTW verlegd') . ': ' . CurrencyHelper::formatPriceForPDF(0, 'EUR', true) }}
@@ -270,7 +274,7 @@
 
         @if ($isExVat)
             <p class="total">{{ Translation::get('subtotal-ex-vat', 'invoice', 'Subtotaal ex BTW') . ': ' . CurrencyHelper::formatPriceForPDF($order->subtotal - $order->btw, 'EUR', true) }}</p>
-        @else
+        @elseif(! $hideShopDetails || $order->discount != 0.00)
             <p class="total">{{ ($hideShopDetails ? Translation::get('subtotal-marketplace', 'invoice', 'Subtotaal') : Translation::get('subtotal', 'invoice', 'Subtotal')) . ': ' . CurrencyHelper::formatPriceForPDF($order->subtotal, 'EUR', true) }}</p>
         @endif
 
