@@ -5,6 +5,7 @@ All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 ## v4.243.0 - 2026-12-04
 
 - Factuurweergave: nieuwe weergavevariabelen `hideShopDetails` (geen bankrekening, betaal-QR en website, voor verkoopkanalen als bol) en `deliveryDate` (kolom Leverdatum). Zonder die variabelen verandert er niets. Eigen overrides van `invoices/invoice.blade.php` moeten dit overnemen.
+- Met `hideShopDetails` is de factuur ook compact (past op één pagina), zonder verzendmethode en met "Subtotaal". Andere facturen zijn ongewijzigd.
 
 ## v4.242.0 - 2026-12-02
 
