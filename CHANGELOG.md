@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.243.0 - 2026-12-04
+
+- Factuurweergave: nieuwe weergavevariabelen `hideShopDetails` (geen bankrekening, betaal-QR en website, voor verkoopkanalen als bol) en `deliveryDate` (kolom Leverdatum). Zonder die variabelen verandert er niets. Eigen overrides van `invoices/invoice.blade.php` moeten dit overnemen.
+
 ## v4.242.0 - 2026-12-02
 
 - Orderpagina: per productregel kunnen projecten eigen Livewire-componenten tonen naast de knop Klaar/Niet klaar, via `ecommerce()->builder('orderProductLineComponents', ['component.naam'])`. Elk component krijgt de parameter `orderProduct` en een unieke `wire:key`; alleen bij regels met die knop (geen verzend- of betaalkosten, geen verwijderde regels). Registreer het component zelf met `Livewire::component()`.

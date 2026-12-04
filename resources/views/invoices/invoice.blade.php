@@ -1,6 +1,10 @@
 @php
     $isConcept = $order->isConcept();
     $isExVat = (bool) ($order->prices_ex_vat ?? false) && ! ($order->vat_reverse_charge ?? false);
+    // Voor verkoopkanalen die niets naar de eigen winkel willen zien (bol):
+    // geen bankrekening, betaal-QR of website. En optioneel de leverdatum.
+    $hideShopDetails = (bool) ($hideShopDetails ?? false);
+    $deliveryDate = $deliveryDate ?? null;
     $pdfTitle = $isConcept
         ? Translation::get('order-confirmation-for', 'invoice', 'Orderbevestiging voor :siteName:', 'text', [
             'siteName' => Customsetting::get('site_name'),
@@ -12,7 +16,7 @@
 
 <x-dashed-ecommerce-core::invoices.master :title="$pdfTitle">
     @php
-        $remainderQr = $isConcept ? null : \Dashed\DashedEcommerceCore\Classes\InvoiceQrCodeGenerator::for($order);
+        $remainderQr = ($isConcept || $hideShopDetails) ? null : \Dashed\DashedEcommerceCore\Classes\InvoiceQrCodeGenerator::for($order);
         $remainderOutstanding = $isConcept ? 0 : $order->outstandingAmount();
     @endphp
 
@@ -102,6 +106,9 @@
                     {{ Translation::get('invoice-date', 'invoice', 'Factuur datum') }}
                 @endif
             </th>
+            @if($deliveryDate)
+                <th>{{ Translation::get('delivery-date', 'invoice', 'Leverdatum') }}</th>
+            @endif
             <th>{{ Translation::get('payment-method', 'invoice', 'Betaal methode') }}</th>
             <th>{{ Translation::get('shipping-method', 'invoice', 'Verzend methode') }}</th>
             @if($order->payment_due_at)
@@ -112,6 +119,9 @@
         <tr>
             <td>{{ $order->invoice_id ?: ($isConcept ? ('#' . $order->id) : '') }}</td>
             <td>{{ $order->created_at->format('d-m-Y') }}</td>
+            @if($deliveryDate)
+                <td>{{ $deliveryDate->format('d-m-Y') }}</td>
+            @endif
             <td>{{ $order->paymentMethod ?: Translation::get('payment-method-not-chosen', 'invoice', 'niet gekozen') }}</td>
             <td>{{ $order->shippingMethod->name ?? Translation::get('shipping-method-not-chosen', 'invoice', 'niet gekozen') }}</td>
             @if($order->payment_due_at)
@@ -314,7 +324,7 @@
                 @if(Customsetting::get('company_btw'))
                     <p>{{ Translation::get('btw', 'invoice', 'BTW') }} {{ Customsetting::get('company_btw') }}</p>
                 @endif
-                @if(Customsetting::get('company_bank_number'))
+                @if(! $hideShopDetails && Customsetting::get('company_bank_number'))
                     <p>{{ Translation::get('bank-number', 'invoice', 'Bank') }} {{ Customsetting::get('company_bank_number') }}</p>
                 @endif
             </td>
@@ -328,7 +338,9 @@
 
                 <p>{{ Customsetting::get('company_phone_number') }}</p>
 
-                <p>{{ url('/') }}</p>
+                @if(! $hideShopDetails)
+                    <p>{{ url('/') }}</p>
+                @endif
             </td>
         </tr>
     </table>
