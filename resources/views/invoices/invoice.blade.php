@@ -20,6 +20,21 @@
         $remainderOutstanding = $isConcept ? 0 : $order->outstandingAmount();
     @endphp
 
+    @if ($hideShopDetails)
+        <style>
+            .table-details { margin-top: 0.75rem; margin-bottom: 0.75rem; }
+            .table-details p { margin-top: 0.2rem; }
+            .receiver { padding-top: 0.25rem; }
+            .table-dates { margin-top: 0.75rem; }
+            .order { margin-top: 0.5rem; padding-top: 0.5rem; }
+            .order table { margin-top: 0.5rem; }
+            .order table td { padding: 0.3rem 0; }
+            .total { margin: 0.35rem 0; }
+            .sender { padding: 0.4rem 1rem; }
+            .table-sender { page-break-inside: avoid; }
+        </style>
+    @endif
+
     @if ($isConcept)
         <h1>{{ Translation::get('order-confirmation', 'invoice', 'Orderbevestiging') }}</h1>
     @elseif ($order->status == 'return')
@@ -110,7 +125,9 @@
                 <th>{{ Translation::get('delivery-date', 'invoice', 'Leverdatum') }}</th>
             @endif
             <th>{{ Translation::get('payment-method', 'invoice', 'Betaal methode') }}</th>
-            <th>{{ Translation::get('shipping-method', 'invoice', 'Verzend methode') }}</th>
+            @unless($hideShopDetails)
+                <th>{{ Translation::get('shipping-method', 'invoice', 'Verzend methode') }}</th>
+            @endunless
             @if($order->payment_due_at)
                 <th>{{ Translation::get('payment-due-date', 'invoice', 'Te betalen voor') }}</th>
             @endif
@@ -123,7 +140,9 @@
                 <td>{{ $deliveryDate->format('d-m-Y') }}</td>
             @endif
             <td>{{ $order->paymentMethod ?: Translation::get('payment-method-not-chosen', 'invoice', 'niet gekozen') }}</td>
-            <td>{{ $order->shippingMethod->name ?? Translation::get('shipping-method-not-chosen', 'invoice', 'niet gekozen') }}</td>
+            @unless($hideShopDetails)
+                <td>{{ $order->shippingMethod->name ?? Translation::get('shipping-method-not-chosen', 'invoice', 'niet gekozen') }}</td>
+            @endunless
             @if($order->payment_due_at)
                 <td>{{ $order->payment_due_at->format('d-m-Y') }}</td>
             @endif
@@ -252,7 +271,7 @@
         @if ($isExVat)
             <p class="total">{{ Translation::get('subtotal-ex-vat', 'invoice', 'Subtotaal ex BTW') . ': ' . CurrencyHelper::formatPriceForPDF($order->subtotal - $order->btw, 'EUR', true) }}</p>
         @else
-            <p class="total">{{ Translation::get('subtotal', 'invoice', 'Subtotal') . ': ' . CurrencyHelper::formatPriceForPDF($order->subtotal, 'EUR', true) }}</p>
+            <p class="total">{{ ($hideShopDetails ? Translation::get('subtotal-marketplace', 'invoice', 'Subtotaal') : Translation::get('subtotal', 'invoice', 'Subtotal')) . ': ' . CurrencyHelper::formatPriceForPDF($order->subtotal, 'EUR', true) }}</p>
         @endif
 
         @if($order->discount != 0.00)
@@ -294,7 +313,7 @@
         </table>
     @endif
 
-    <table class="table-details">
+    <table class="table-details{{ $hideShopDetails ? ' table-sender' : '' }}">
         <tr>
             <td class="sender" colspan="3">
                 <h2>{{ Translation::get('our-information', 'invoice', 'Onze gegevens') }}</h2>
