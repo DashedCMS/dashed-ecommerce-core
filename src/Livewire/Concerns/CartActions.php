@@ -87,8 +87,13 @@ trait CartActions
         return false;
     }
 
-    public function changeQuantity(string $rowId, int $quantity)
+    public function changeQuantity(string $rowId = '', int $quantity = 0)
     {
+        // A Livewire call without arguments used to fail with a BindingResolutionException (500).
+        if ($rowId === '') {
+            return;
+        }
+
         if (! $this->passesCartRateLimit('dashed-cart', 'change-quantity')) {
             return;
         }

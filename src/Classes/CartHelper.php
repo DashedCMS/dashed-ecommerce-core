@@ -1645,9 +1645,15 @@ class CartHelper
     /**
      * Add item (merge by product_id + options hash)
      */
+    /**
+     * Upper bound for one cart line. Stops absurd client-sent quantities (billions) from overflowing
+     * the integer add_to_cart_count / quantity columns.
+     */
+    public const MAX_QUANTITY = 10000;
+
     public function addToCart(string|int $productId, int $quantity = 1, array $options = []): array
     {
-        $quantity = max(1, (int) $quantity);
+        $quantity = min(self::MAX_QUANTITY, max(1, (int) $quantity));
         $loggedCart = null;
         $loggedProduct = null;
         $loggedOptions = [];
@@ -1736,6 +1742,7 @@ class CartHelper
     public function changeQuantity(string $rowId, int $quantity): array
     {
         $dispatch = [];
+        $quantity = max(0, min($quantity, self::MAX_QUANTITY));
 
         $cart = $this->getOrCreateCart();
         $itemId = (int) $rowId;

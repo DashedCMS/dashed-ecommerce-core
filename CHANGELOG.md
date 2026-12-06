@@ -2,6 +2,12 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.243.2 - 2026-12-06
+
+- Winkelmandje: een regel krijgt maximaal 10.000 stuks (`CartHelper::MAX_QUANTITY`), zodat een absurde hoeveelheid van een bezoeker de teller `add_to_cart_count` niet meer laat overlopen.
+- Checkout: twee gelijktijdige aanmeldingen met hetzelfde e-mailadres geven een nette melding in plaats van een unique-fout.
+- Winkelmandje: `changeQuantity` zonder argumenten (Livewire-aanroep) geeft geen 500 meer.
+
 ## v4.243.1 - 2026-12-04
 
 - Factuurweergave met `hideShopDetails`: regel "Totaal excl. btw" boven de btw. Zonder korting vervalt het subtotaal, dat herhaalde alleen het totaal. Andere facturen zijn ongewijzigd.

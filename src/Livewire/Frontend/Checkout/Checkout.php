@@ -1378,7 +1378,20 @@ class Checkout extends Component
             $user->last_name = $this->lastName;
             $user->email = $this->email;
             $user->password = Hash::make($this->password);
-            $user->save();
+
+            try {
+                $user->save();
+            } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+                // Two simultaneous requests with the same email: the unique index caught the second one.
+                Notification::make()
+                    ->danger()
+                    ->title(Translation::get('email-duplicate-for-user', 'cart', 'The email you chose has already been used to create a account'))
+                    ->send();
+
+                $this->recordAbandonment('email_duplicate');
+
+                return $this->dispatch('showAlert', 'error', Translation::get('email-duplicate-for-user', 'cart', 'The email you chose has already been used to create a account'));
+            }
 
             Auth::login($user, 1);
             IdentifiedVisitor::mark();
