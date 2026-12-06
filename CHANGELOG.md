@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.243.3 - 2026-12-06
+
+- Fix: de herstel-link van een verlaten wagen (`/restore-cart`) gaf een 500 ("Class CartModel not found") door een ontbrekende import in `CartController`.
+
 ## v4.243.2 - 2026-12-06
 
 - Winkelmandje: een regel krijgt maximaal 10.000 stuks (`CartHelper::MAX_QUANTITY`), zodat een absurde hoeveelheid van een bezoeker de teller `add_to_cart_count` niet meer laat overlopen.
