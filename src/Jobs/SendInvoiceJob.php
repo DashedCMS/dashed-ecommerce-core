@@ -62,6 +62,23 @@ class SendInvoiceJob implements ShouldQueue, ShouldBeUnique
         // Bij POS- en webshop-checkouts blokkeerde DOMPDF anders honderden
         // ms tot enkele seconden per order. De mail-attachments pakken de
         // PDF van disk dus de invoice moet wel klaar staan vóór de send.
+        // Het bestelnummer komt eerst, los van alle opslagaanroepen. Hing de
+        // bucket (7-12-2026: Spaces gaf time-outs), dan stierf deze job in
+        // deleteInvoice() en bleven betaalde orders op PROFORMA staan, zonder
+        // nummer, PDF of mail. generateInvoiceId() raakt alleen de database.
+        try {
+            if (! $this->order->isConcept() && ($this->order->parentCreditOrder || in_array($this->order->status, ['paid', 'waiting_for_confirmation', 'partially_paid'], true))) {
+                $this->order->generateInvoiceId();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            \Dashed\DashedEcommerceCore\Models\OrderLog::createLog(
+                orderId: $this->order->id,
+                note: 'Error generating invoice id in SendInvoiceJob: ' . $e->getMessage(),
+                isDebugLog: true,
+            );
+        }
+
         try {
             $this->order->deleteInvoice();
             $this->order->createInvoice();

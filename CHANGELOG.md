@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.243.4 - 2026-12-07
+
+- Fix: `SendInvoiceJob` geeft het bestelnummer nu als eerste uit, los van alle opslagaanroepen. Gaf de bucket time-outs (Spaces, 7-12-2026), dan stierf de job in `deleteInvoice()` en bleef een betaalde order op `PROFORMA` staan, zonder nummer, factuur-PDF of bevestigingsmail.
+
 ## v4.243.3 - 2026-12-06
 
 - Fix: de herstel-link van een verlaten wagen (`/restore-cart`) gaf een 500 ("Class CartModel not found") door een ontbrekende import in `CartController`.
