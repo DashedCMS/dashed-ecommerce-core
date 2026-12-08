@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.246.0 - 2026-12-08
+
+- Orderstabel: kolom "Bron" (webshop, Bol, kassa/factuur, Etsy; uit `order_origin`, sorteerbaar, te verbergen) en het filter Kanaal toont dezelfde leesbare namen in plaats van "Own" en "Pos". Nieuwe helper `OrderResource::originLabel()`.
+
 ## v4.245.0 - 2026-12-08
 
 - Orderpagina: knoppen "Bijbestel-link" (link kopiëren) en "Bijbestel-link mailen" (de mail "Nog iets vergeten?" met de link), zichtbaar zolang de bestelling nog bijbesteld kan worden.

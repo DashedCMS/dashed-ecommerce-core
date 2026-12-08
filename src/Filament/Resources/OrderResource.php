@@ -369,11 +369,30 @@ class OrderResource extends Resource
         return $presence['viewers'] !== [] || $presence['working_on'] !== [];
     }
 
+    /**
+     * Leesbaar label voor order_origin: own = Webshop, Bol, pos = Kassa/factuur
+     * (kassa en handmatige factuurorders delen dezelfde waarde), etsy = Etsy.
+     * Onbekende waarden blijven zichtbaar met een hoofdletter.
+     */
+    public static function originLabel(?string $origin): string
+    {
+        $origin = trim((string) $origin);
+
+        return match (mb_strtolower($origin)) {
+            '' => __('Overig'),
+            'own' => __('Webshop'),
+            'bol' => 'Bol',
+            'pos' => __('Kassa/factuur'),
+            'etsy' => 'Etsy',
+            default => ucfirst($origin),
+        };
+    }
+
     public static function table(Table $table): Table
     {
         $orderOrigins = [];
         foreach (Order::distinct('order_origin')->pluck('order_origin')->unique() as $orderOrigin) {
-            $orderOrigins[$orderOrigin] = ucfirst($orderOrigin);
+            $orderOrigins[$orderOrigin] = static::originLabel($orderOrigin);
         }
 
         return $table
@@ -431,6 +450,12 @@ class OrderResource extends Resource
                     ->label(__('Bestelling ID'))
                     ->toggleable()
                     ->searchable()
+                    ->sortable(),
+                TextColumn::make('order_origin')
+                    ->label(__('Bron'))
+                    ->badge()
+                    ->formatStateUsing(fn ($state): string => static::originLabel($state))
+                    ->toggleable()
                     ->sortable(),
                 TextColumn::make('add_on')
                     ->label(__('Bijbestelling'))
