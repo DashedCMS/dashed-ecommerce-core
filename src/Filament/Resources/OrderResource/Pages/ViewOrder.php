@@ -30,6 +30,7 @@ use Dashed\DashedEcommerceCore\Filament\Resources\OrderResource\Actions\Register
 use Dashed\DashedEcommerceCore\Filament\Resources\OrderResource\Actions\RegisterReturnAction;
 use Dashed\DashedEcommerceCore\Filament\Resources\OrderResource\Actions\SendPaymentLinkAction;
 use Dashed\DashedEcommerceCore\Filament\Resources\OrderResource\Actions\RegenerateInvoiceAction;
+use Dashed\DashedEcommerceCore\Filament\Resources\OrderResource\Actions\AddOnLinkActions;
 use Dashed\DashedEcommerceCore\Filament\Resources\OrderResource\Actions\SendPaymentReminderAction;
 use Dashed\DashedEcommerceCore\Filament\Resources\OrderResource\Actions\RegisterManualPaymentAction;
 use Dashed\DashedEcommerceCore\Filament\Resources\OrderResource\Actions\TogglePaymentRemindersAction;
@@ -304,6 +305,8 @@ class ViewOrder extends ViewRecord
 
                     Notification::make()->success()->title(__('De bijbestelling wordt los verzonden'))->send();
                 }),
+            'addOnLink' => AddOnLinkActions::copy($this->record),
+            'addOnMail' => AddOnLinkActions::mail($this->record),
             'registerReturn' => RegisterReturnAction::forOrder($this->record)
                 ->authorize(fn (): bool => $this->mayEditOrder() || (auth()->user()?->can('edit_order_return') ?? false)),
             ActionGroup::make([

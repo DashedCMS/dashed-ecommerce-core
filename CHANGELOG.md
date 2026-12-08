@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.245.0 - 2026-12-08
+
+- Orderpagina: knoppen "Bijbestel-link" (link kopiëren) en "Bijbestel-link mailen" (de mail "Nog iets vergeten?" met de link), zichtbaar zolang de bestelling nog bijbesteld kan worden.
+
 ## v4.244.1 - 2026-12-08
 
 - Fix: de prioriteitsster is overal geel en gevuld als prioriteit aan staat en leeg (grijs omlijnd) als hij uit staat: orderpagina (kleur stond omgekeerd), rij-actie in de orderstabel en de kolom in Open orders.
