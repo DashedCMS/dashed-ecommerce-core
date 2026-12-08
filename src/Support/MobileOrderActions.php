@@ -152,7 +152,7 @@ class MobileOrderActions
                 'automatable' => false,
                 'fields' => [
                     ['name' => 'amount', 'label' => 'Bedrag (€)', 'type' => 'number', 'required' => true, 'default' => fn (Order $o) => round((float) $o->outstandingAmount(), 2)],
-                    ['name' => 'payment_method', 'label' => 'Betaalmethode', 'type' => 'select', 'options' => ['cash' => 'Contant', 'pin' => 'Pin', 'bank_transfer' => 'Overboeking'], 'required' => true, 'default' => 'cash'],
+                    ['name' => 'payment_method', 'label' => 'Betaalmethode', 'type' => 'select', 'options' => ['cash' => 'Contant', 'pin' => 'Pin', 'bank_transfer' => 'Overboeking'], 'required' => false],
                     ['name' => 'note', 'label' => 'Opmerking', 'type' => 'textarea', 'required' => false],
                 ],
                 'visible' => fn (Order $o) => $o->outstandingAmount() > 0,

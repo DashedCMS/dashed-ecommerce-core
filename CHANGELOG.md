@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.247.0 - 2026-12-08
+
+- Handmatige betaling registreren (admin en mobiele app): de betaalmethode is niet meer verplicht en heeft geen standaard "Contant" meer. Zonder keuze wordt `manual_payment` opgeslagen en staat in het orderlog alleen het bedrag.
+
 ## v4.246.0 - 2026-12-08
 
 - Orderstabel: kolom "Bron" (webshop, Bol, kassa/factuur, Etsy; uit `order_origin`, sorteerbaar, te verbergen) en het filter Kanaal toont dezelfde leesbare namen in plaats van "Own" en "Pos". Nieuwe helper `OrderResource::originLabel()`.

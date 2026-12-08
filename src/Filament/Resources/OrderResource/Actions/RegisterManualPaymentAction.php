@@ -32,8 +32,8 @@ class RegisterManualPaymentAction
                         'pin' => __('Pin'),
                         'bank_transfer' => __('Overboeking'),
                     ])
-                    ->default('cash')
-                    ->required(),
+                    ->placeholder(__('Niet opgeven'))
+                    ->nullable(),
                 \Dashed\DashedEcommerceCore\Classes\ManualPaymentPin::formField(),
                 Textarea::make('note')
                     ->label(__('Opmerking'))
@@ -58,9 +58,9 @@ class RegisterManualPaymentAction
             'cash' => 'Contant',
             'pin' => 'Pin',
             'bank_transfer' => 'Overboeking',
-        ][$method] ?? ($method !== '' ? ucfirst($method) : 'onbekende methode');
+        ][$method] ?? ($method !== '' ? ucfirst($method) : null);
 
-        $note = '€ ' . number_format($amount, 2, ',', '.') . ' via ' . $label;
+        $note = '€ ' . number_format($amount, 2, ',', '.') . ($label ? ' via ' . $label : '');
 
         return filled($remark) ? $note . ' (' . trim((string) $remark) . ')' : $note;
     }
@@ -77,7 +77,7 @@ class RegisterManualPaymentAction
             'status' => 'paid',
             'amount' => $amount,
             'psp' => 'own',
-            'payment_method' => $data['payment_method'],
+            'payment_method' => filled($data['payment_method'] ?? null) ? $data['payment_method'] : 'manual_payment',
             'hash' => (string) Str::uuid(),
             'attributes' => [
                 'note' => $data['note'] ?? null,
@@ -89,7 +89,7 @@ class RegisterManualPaymentAction
         \Dashed\DashedEcommerceCore\Models\OrderLog::createLog(
             orderId: $order->id,
             tag: 'order.manual-payment.registered',
-            note: self::logNote($amount, (string) $data['payment_method'], $data['note'] ?? null),
+            note: self::logNote($amount, (string) ($data['payment_method'] ?? ''), $data['note'] ?? null),
         );
 
         if ($order->isConcept()) {
