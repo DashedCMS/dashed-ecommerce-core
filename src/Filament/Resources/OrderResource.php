@@ -380,13 +380,20 @@ class OrderResource extends Resource
             // Ververst "kijkt"/"bezig" en nieuwe orders zonder herladen.
             ->poll('30s')
             ->columns([
+                // A tap on the star flips the priority right in the table (same as the row action below).
                 IconColumn::make('is_priority')
                     ->label(__('Prioriteit'))
                     ->boolean()
                     ->trueIcon('heroicon-s-star')
-                    ->falseIcon('heroicon-o-minus-small')
+                    ->falseIcon('heroicon-o-star')
                     ->trueColor('warning')
                     ->falseColor('gray')
+                    ->tooltip(fn ($record) => $record->is_priority ? __('Prioriteit uitzetten') : __('Markeer als prioriteit'))
+                    ->action(function ($record) {
+                        // forceFill: onafhankelijk van de mass-assignment-config van Order.
+                        $record->forceFill(['is_priority' => ! $record->is_priority])->save();
+                        \Dashed\DashedEcommerceCore\Models\OrderLog::logPriorityChange($record);
+                    })
                     ->sortable()
                     ->toggleable(),
                 IconColumn::make('on_hold_at')

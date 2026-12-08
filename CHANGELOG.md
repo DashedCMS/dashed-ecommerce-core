@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.244.0 - 2026-12-08
+
+- Nieuw: de ster in de kolom Prioriteit van de orderstabel is klikbaar. Een tik zet prioriteit aan of uit (met dezelfde regel in de orderlog als de rij-actie); de uit-stand is nu een lege ster in plaats van een streepje.
+
 ## v4.243.4 - 2026-12-07
 
 - Fix: `SendInvoiceJob` geeft het bestelnummer nu als eerste uit, los van alle opslagaanroepen. Gaf de bucket time-outs (Spaces, 7-12-2026), dan stierf de job in `deleteInvoice()` en bleef een betaalde order op `PROFORMA` staan, zonder nummer, factuur-PDF of bevestigingsmail.
