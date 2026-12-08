@@ -797,8 +797,8 @@ class OrderResource extends Resource
                 EditAction::make(),
                 Action::make('togglePriority')
                     ->label(fn ($record) => $record->is_priority ? __('Prioriteit uitzetten') : __('Markeer als prioriteit'))
-                    ->icon('heroicon-o-star')
-                    ->color('warning')
+                    ->icon(fn ($record) => $record->is_priority ? 'heroicon-s-star' : 'heroicon-o-star')
+                    ->color(fn ($record) => $record->is_priority ? 'warning' : 'gray')
                     ->action(function ($record) {
                         // forceFill: onafhankelijk van de mass-assignment-config van Order.
                         $record->forceFill(['is_priority' => ! $record->is_priority])->save();

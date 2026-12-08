@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.244.1 - 2026-12-08
+
+- Fix: de prioriteitsster is overal geel en gevuld als prioriteit aan staat en leeg (grijs omlijnd) als hij uit staat: orderpagina (kleur stond omgekeerd), rij-actie in de orderstabel en de kolom in Open orders.
+
 ## v4.244.0 - 2026-12-08
 
 - Nieuw: de ster in de kolom Prioriteit van de orderstabel is klikbaar. Een tik zet prioriteit aan of uit (met dezelfde regel in de orderlog als de rij-actie); de uit-stand is nu een lege ster in plaats van een streepje.

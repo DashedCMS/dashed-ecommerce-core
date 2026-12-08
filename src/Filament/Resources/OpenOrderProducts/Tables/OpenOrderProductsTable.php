@@ -192,7 +192,7 @@ class OpenOrderProductsTable
                         : (bool) $record->order?->is_priority)
                     ->boolean()
                     ->trueIcon('heroicon-s-star')
-                    ->falseIcon('heroicon-o-minus-small')
+                    ->falseIcon('heroicon-o-star')
                     ->trueColor('warning')
                     ->falseColor('gray')
                     ->toggleable(),

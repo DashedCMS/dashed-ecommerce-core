@@ -170,7 +170,7 @@ class ViewOrder extends ViewRecord
                 ->label(fn () => $this->record->is_priority ? __('Prioriteit uitzetten') : __('Markeer als prioriteit'))
                 ->tooltip(fn () => $this->record->is_priority ? __('Prioriteit uitzetten') : __('Markeer als prioriteit'))
                 ->icon(fn () => $this->record->is_priority ? 'heroicon-s-star' : 'heroicon-o-star')
-                ->color(fn () => $this->record->is_priority ? 'gray' : 'warning')
+                ->color(fn () => $this->record->is_priority ? 'warning' : 'gray')
                 ->authorize($mayEdit)
                 ->action(function () {
                     $this->record->forceFill(['is_priority' => ! $this->record->is_priority])->save();
