@@ -2,6 +2,10 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.248.0 - 2026-12-10
+
+- Globale korting: optioneel afronden naar boven op een vast prijseinde. Zet de Customsetting `global_discount_round_up_to_ending` (bijvoorbeeld `0.95`) en een gekortte prijs van 44,99 wordt 45,95. Is het resultaat gelijk aan of hoger dan de prijs zonder korting, dan blijft de niet-afgeronde kortingsprijs staan. Zonder de instelling verandert er niets. Na het instellen moeten de prijzen herberekend worden (kortingscode opnieuw opslaan) en de feedrijen opnieuw gebouwd (`UpdateProductInformationJob`).
+
 ## v4.247.1 - 2026-12-10
 
 - Productfeed (`ProductFeedResource`, dus Channable, Pinterest en andere feeds die `dashed__product_feed_data` lezen): `link` is nu de eigen URL van de variant (`getUrl(null, true)`). Bij een productgroep met `only_show_parent_product` gaf de feed de URL van de groep, waardoor tientallen varianten één link deelden. De website zelf verandert niet. Na het updaten moeten de feedrijen opnieuw gebouwd worden (`UpdateProductInformationJob`).

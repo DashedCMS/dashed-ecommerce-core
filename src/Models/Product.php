@@ -29,6 +29,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Dashed\DashedCore\Traits\HasDynamicRelation;
 use Dashed\DashedTranslations\Models\Translation;
 use Dashed\DashedCore\Models\Concerns\IsVisitable;
+use Dashed\DashedEcommerceCore\Classes\PriceEnding;
 use Dashed\DashedEcommerceCore\Classes\VatDisplay;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -808,6 +809,10 @@ class Product extends Model
         if ($discountFromGlobalDiscounts > 0) {
             $this->discount_price = $currentPrice;
             $this->current_price = $currentPrice - $discountFromGlobalDiscounts;
+
+            if (($ending = PriceEnding::configured()) !== null) {
+                $this->current_price = PriceEnding::roundUp((float) $this->current_price, $ending, (float) $currentPrice);
+            }
         }
 
         if ($this->current_price < 0) {
