@@ -12,15 +12,14 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
-use Filament\Schemas\Components\Section;
 use Dashed\ReceiptPrinter\ReceiptPrinter;
 use Dashed\DashedCore\Models\Customsetting;
 use Filament\Infolists\Components\TextEntry;
 use Dashed\DashedEcommerceCore\Classes\Orders;
 use Filament\Schemas\Components\Utilities\Get;
 use Dashed\DashedEcommerceCore\Classes\POSHelper;
-use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 use Dashed\DashedCore\Traits\HasSettingsPermission;
+use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 
 class POSSettingsPage extends Page
 {

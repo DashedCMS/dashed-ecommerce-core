@@ -12,9 +12,9 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Contracts\HasSchemas;
 use Dashed\DashedCore\Models\Customsetting;
-use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 use Dashed\DashedCore\Traits\HasSettingsPermission;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 
 class DoelenSettingsPage extends Page implements HasSchemas
 {

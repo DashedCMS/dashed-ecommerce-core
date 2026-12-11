@@ -3,8 +3,8 @@
 namespace Dashed\DashedEcommerceCore\Classes;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Cache;
 use Dashed\DashedCore\Classes\Sites;
+use Illuminate\Support\Facades\Cache;
 use Dashed\DashedEcommerceCore\Models\Product;
 use Dashed\DashedEcommerceCore\Models\DiscountCode;
 
@@ -48,6 +48,7 @@ class ProductSiteOverlay
     {
         static::$memo = null;
         static::$globalDiscounts = null;
+
         try {
             Cache::forget(self::CACHE_KEY);
         } catch (\Throwable) {

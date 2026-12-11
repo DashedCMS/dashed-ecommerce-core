@@ -10,15 +10,15 @@ use Filament\Actions\Action;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Facades\URL;
+use Dashed\DashedCore\Classes\Sites;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Placeholder;
-use Dashed\DashedCore\Classes\Sites;
 use Dashed\DashedCore\Models\Customsetting;
-use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 use Dashed\DashedCore\Traits\HasSettingsPermission;
+use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 use Dashed\DashedEcommerceCore\Filament\Resources\PrinterResource;
 
 class PrintQueueSettingsPage extends Page
