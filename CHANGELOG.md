@@ -2,6 +2,11 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.251.0 - 2026-12-11
+
+### Added
+- Openstaande bestellingen in de mobiele API (`open-order-products`): de zoekterm vindt nu ook de klant, op voor- en achternaam, e-mail, telefoon, bedrijfsnaam, plaats en postcode van het verzend- en factuuradres. Meerdere woorden werken in elke volgorde; straat en huisnummer doen bewust niet mee.
+
 ## v4.250.1 - 2026-12-11
 
 ### Fixed
