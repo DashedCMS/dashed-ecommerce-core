@@ -2,6 +2,13 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.249.0 - 2026-12-11
+
+### Added
+- Betalingen starten op het domein van de bestelling (site en taal van de order): retour-, annuleer- en exchange-URL volgen dat domein, ook vanuit het beheer, een betaallink of een restbetaling.
+- `Order::getUrl()`, factuur-, pakbon- en betaallinks wijzen naar het domein van de bestelling.
+- Product- en categorie-URL's volgen het domein van hun taal. Vereist dashed-core >= 4.136.
+
 ## v4.248.0 - 2026-12-10
 
 - Globale korting: optioneel afronden naar boven op een vast prijseinde. Zet de Customsetting `global_discount_round_up_to_ending` (bijvoorbeeld `0.95`) en een gekortte prijs van 44,99 wordt 45,95. Is het resultaat gelijk aan of hoger dan de prijs zonder korting, dan blijft de niet-afgeronde kortingsprijs staan. Zonder de instelling verandert er niets. Na het instellen moeten de prijzen herberekend worden (kortingscode opnieuw opslaan) en de feedrijen opnieuw gebouwd (`UpdateProductInformationJob`).
