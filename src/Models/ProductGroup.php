@@ -577,13 +577,17 @@ class ProductGroup extends Model
             $url = $this->getTranslation('slug', $activeLocale);
         }
 
-        if (! str($url)->startsWith('/')) {
+        $absolute = str($url)->startsWith('http');
+        if (! $absolute && ! str($url)->startsWith('/')) {
             $url = '/' . $url;
         }
         // Prefix only counts as a whole segment: a slug such as "deko" or "energy" is not localised yet.
-        if ($activeLocale != Locales::getFirstLocale()['id'] && $url !== "/{$activeLocale}" && ! str($url)->startsWith("/{$activeLocale}/")) {
+        if (! $absolute && $activeLocale != \Dashed\DashedCore\Classes\LocaleUrl::unprefixedLocale() && $url !== "/{$activeLocale}" && ! str($url)->startsWith("/{$activeLocale}/")) {
             $url = '/' . $activeLocale . $url;
         }
+
+        // Een taal met een eigen domein heeft geen prefix in het pad.
+        $url = \Dashed\DashedCore\Classes\LocaleUrl::stripPrefix($url, $activeLocale);
 
         return $native ? $url : url($url);
     }

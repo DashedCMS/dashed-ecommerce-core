@@ -123,11 +123,12 @@ class ProductCategory extends Model
         // Zonder taalprefix was de Engelse URL van een categorie zonder subcategorieën /sd/s6 in plaats van
         // /en/sd/s6: Google vond die als 404 of als redirect via de URL-geschiedenis.
         $url = '/' . ltrim($url, '/');
-        if ($locale != Locales::getFirstLocale()['id'] && ! str($url)->startsWith("/{$locale}/")) {
+        if ($locale != \Dashed\DashedCore\Classes\LocaleUrl::unprefixedLocale() && ! str($url)->startsWith("/{$locale}/")) {
             $url = '/' . $locale . $url;
         }
 
-        return url($url);
+        // Een taal met een eigen domein heeft geen prefix in het pad.
+        return url(\Dashed\DashedCore\Classes\LocaleUrl::stripPrefix($url, $locale));
     }
 
     /**
@@ -187,11 +188,11 @@ class ProductCategory extends Model
         }
 
         // Prefix only counts as a whole segment: a slug such as "deko" or "energy" is not localised yet.
-        if ($locale != Locales::getFirstLocale()['id'] && $url !== "/{$locale}" && ! str($url)->startsWith("/{$locale}/")) {
+        if ($locale != \Dashed\DashedCore\Classes\LocaleUrl::unprefixedLocale() && $url !== "/{$locale}" && ! str($url)->startsWith("/{$locale}/")) {
             $url = '/' . $locale . $url;
         }
 
-        return $url;
+        return \Dashed\DashedCore\Classes\LocaleUrl::stripPrefix($url, $locale);
     }
 
     /**

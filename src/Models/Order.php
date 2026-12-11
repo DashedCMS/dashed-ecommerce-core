@@ -2447,13 +2447,13 @@ class Order extends Model
     public function downloadInvoiceUrl(): ?string
     {
         if (Storage::disk('dashed')->exists($this->invoicePath())) {
-            return URL::signedRoute('dashed.frontend.download-invoice', ['orderHash' => $this->hash]);
+            return $this->onOrderOrigin(fn () => URL::signedRoute('dashed.frontend.download-invoice', ['orderHash' => $this->hash]));
         }
 
         $this->createInvoice();
 
         if (Storage::disk('dashed')->exists($this->invoicePath())) {
-            return URL::signedRoute('dashed.frontend.download-invoice', ['orderHash' => $this->hash]);
+            return $this->onOrderOrigin(fn () => URL::signedRoute('dashed.frontend.download-invoice', ['orderHash' => $this->hash]));
         }
 
         return null;
@@ -2462,13 +2462,13 @@ class Order extends Model
     public function downloadPackingslipUrl(): ?string
     {
         if (Storage::disk('dashed')->exists($this->packingSlipPath())) {
-            return URL::signedRoute('dashed.frontend.download-packing-slip', ['orderHash' => $this->hash]);
+            return $this->onOrderOrigin(fn () => URL::signedRoute('dashed.frontend.download-packing-slip', ['orderHash' => $this->hash]));
         }
 
         $this->createPackingSlip();
 
         if (Storage::disk('dashed')->exists($this->packingSlipPath())) {
-            return URL::signedRoute('dashed.frontend.download-packing-slip', ['orderHash' => $this->hash]);
+            return $this->onOrderOrigin(fn () => URL::signedRoute('dashed.frontend.download-packing-slip', ['orderHash' => $this->hash]));
         }
 
         return null;
@@ -2479,9 +2479,19 @@ class Order extends Model
         return '/dashed/invoices/invoice-'.($this->invoice_id ?: $this->id).'-'.$this->hash.'.pdf';
     }
 
+    /**
+     * Links naar de klant (factuur, betaallink, bedankpagina) horen op het
+     * domein waar de bestelling thuishoort. Zonder eigen domeinen voor de
+     * site verandert er niets.
+     */
+    protected function onOrderOrigin(callable $callback): mixed
+    {
+        return \Dashed\DashedCore\Classes\Sites::withOrderOrigin($this->site_id, $this->locale, $callback);
+    }
+
     public function paymentUrl(): string
     {
-        return route('dashed.frontend.remainder-payment', $this->hash);
+        return $this->onOrderOrigin(fn () => route('dashed.frontend.remainder-payment', $this->hash));
     }
 
     public function packingSlipPath(): ?string
@@ -2491,7 +2501,7 @@ class Order extends Model
 
     public function getUrl()
     {
-        $completeUrl = ShoppingCart::getCompleteUrl();
+        $completeUrl = $this->onOrderOrigin(fn () => url(ShoppingCart::getCompleteUrl()));
 
         return $completeUrl.'?orderId='.$this->hash.'&paymentId='.($this->orderPayments()->count() ? $this->orderPayments()->latest()->first()->hash : '');
     }

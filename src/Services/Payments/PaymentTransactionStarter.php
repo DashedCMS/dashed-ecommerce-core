@@ -5,6 +5,7 @@ namespace Dashed\DashedEcommerceCore\Services\Payments;
 use Throwable;
 use Illuminate\Support\Facades\Log;
 use Dashed\DashedCore\Classes\Mails;
+use Dashed\DashedCore\Classes\Sites;
 use Dashed\DashedEcommerceCore\Models\OrderLog;
 use Dashed\DashedCore\Notifications\AdminNotifier;
 use Dashed\DashedEcommerceCore\Models\OrderPayment;
@@ -56,7 +57,17 @@ class PaymentTransactionStarter
         }
 
         try {
-            $result = $providerEntry['class']::startTransaction($orderPayment);
+            // Retour-, annuleer- en exchange-URL horen op het domein waar de
+            // bestelling thuishoort (site en taal van de order).
+            // Los opgehaald: de relatie op de betaling blijft ongemoeid.
+            $origin = $orderPayment->order_id
+                ? \Dashed\DashedEcommerceCore\Models\Order::query()->whereKey($orderPayment->order_id)->first(['id', 'site_id', 'locale'])
+                : ($orderPayment->relationLoaded('order') ? $orderPayment->getRelation('order') : null);
+            $result = Sites::withOrderOrigin(
+                $origin?->site_id,
+                $origin?->locale,
+                fn () => $providerEntry['class']::startTransaction($orderPayment),
+            );
         } catch (Throwable $e) {
             self::recordResponse($orderPayment, [
                 'status' => 'failed',
