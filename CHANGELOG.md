@@ -2,6 +2,19 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.250.0 - 2026-12-11
+
+### Added
+- Prijs, actieprijs, voorraad en zichtbaarheid per site (`dashed__product_site`, `ProductSiteOverlay`), met voorraad per site te kiezen per productgroep of product.
+- Productfeed en Channable-feed per site; kassa met eigen site (`UsePosSite`).
+- Kassa-, doelen-, retouren-, verlaten-winkelwagen-, printqueue- en orderinstellingen per site, met migratie die losse instellingen naar alle sites kopieert.
+
+### Changed
+- Voorraad afboeken en terugboeken gebruikt de site van de bestelling.
+- `DoelenWidget` telt de omzet van de actieve site.
+
+Vereist dashed-core ^4.137.
+
 ## v4.249.1 - 2026-12-11
 
 ### Fixed
