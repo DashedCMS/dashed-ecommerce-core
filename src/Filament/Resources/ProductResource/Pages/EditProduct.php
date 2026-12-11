@@ -69,6 +69,7 @@ class EditProduct extends EditRecord
 
     protected function afterSave(): void
     {
+        \Dashed\DashedEcommerceCore\Filament\Support\ProductSiteForm::save($this->record, $this->siteOverridesToSave ?? []);
         $this->reportCompleteness();
     }
 
@@ -77,8 +78,12 @@ class EditProduct extends EditRecord
         $this->save();
     }
 
+    protected array $siteOverridesToSave = [];
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
+        $this->siteOverridesToSave = (array) ($data['site_overrides'] ?? []);
+        unset($data['site_overrides']);
         $data['site_ids'] = $data['site_ids'] ?? [Sites::getFirstSite()['id']];
 
         $selectedProductCategories = ProductCategories::getFromIdsWithParents($this->record->productCategories()->pluck('product_category_id'));
@@ -135,6 +140,7 @@ class EditProduct extends EditRecord
 
     public function mutateFormDataBeforeFill($data): array
     {
+        $data['site_overrides'] = \Dashed\DashedEcommerceCore\Filament\Support\ProductSiteForm::load($this->record);
         $this->record->load(['productGroup.activeProductFilters.productFilterOptions', 'productFilters', 'productCharacteristics']);
 
         $activeFilters = $this->record->productGroup->activeProductFilters;

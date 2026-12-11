@@ -129,8 +129,17 @@ class Product extends Model
         static::$breadcrumbsModifier = $callback;
     }
 
+    /**
+     * De overlay van de actieve site (zie ProductSiteOverlay); null zonder.
+     *
+     * @var array{site: string, backup: array<string, mixed>, stock: bool}|null
+     */
+    public ?array $siteOverlay = null;
+
     protected static function booted()
     {
+        static::retrieved(fn ($product) => \Dashed\DashedEcommerceCore\Classes\ProductSiteOverlay::applyForRequest($product));
+
         static::saving(function ($product) {
             if ($product->stock_source_product_id) {
                 // Prevent self-reference
@@ -399,6 +408,61 @@ class Product extends Model
         });
     }
 
+    /**
+     * Met een site-overlay zijn prijs, voorraad en zichtbaarheid van een
+     * andere waarde dan het basisrecord: die mogen daar nooit naartoe.
+     */
+    public function getDirty()
+    {
+        $dirty = parent::getDirty();
+
+        if ($this->siteOverlay) {
+            foreach (array_keys($this->siteOverlay['backup']) as $key) {
+                unset($dirty[$key]);
+            }
+        }
+
+        return $dirty;
+    }
+
+    public function save(array $options = [])
+    {
+        \Dashed\DashedEcommerceCore\Classes\ProductSiteOverlay::persistStock($this);
+
+        return parent::save($options);
+    }
+
+    /** Laat dit product de waarden van een andere site zien (bijvoorbeeld de site van een bestelling). */
+    public function useSite(string $siteId): static
+    {
+        \Dashed\DashedEcommerceCore\Classes\ProductSiteOverlay::apply($this, $siteId);
+
+        return $this;
+    }
+
+    public function scopePublicForSite($query, ?string $siteId = null)
+    {
+        $siteId = $siteId ?? (string) Sites::getActive();
+
+        if (! \Dashed\DashedEcommerceCore\Classes\ProductSiteOverlay::any()) {
+            return $query->where($this->getTable() . '.public', 1);
+        }
+
+        $table = $this->getTable();
+        $hidden = fn ($q) => $q->select(DB::raw(1))->from('dashed__product_site')
+            ->whereColumn('dashed__product_site.product_id', $table . '.id')
+            ->where('dashed__product_site.site_id', $siteId)
+            ->where('dashed__product_site.public', 0);
+        $shown = fn ($q) => $q->select(DB::raw(1))->from('dashed__product_site')
+            ->whereColumn('dashed__product_site.product_id', $table . '.id')
+            ->where('dashed__product_site.site_id', $siteId)
+            ->where('dashed__product_site.public', 1);
+
+        return $query->where(fn ($q) => $q
+            ->where(fn ($a) => $a->where($table . '.public', 1)->whereNotExists($hidden))
+            ->orWhereExists($shown));
+    }
+
     public function scopePublic($query)
     {
         $query->where('public', 1);
@@ -422,7 +486,7 @@ class Product extends Model
     public function scopePublicShowable($query, bool $overridePublic = false)
     {
         $query
-            ->public()
+            ->publicForSite()
             ->thisSite();
 
         return $query;
@@ -431,7 +495,7 @@ class Product extends Model
     public function scopePublicShowableWithIndex($query, bool $overridePublic = false)
     {
         $query
-            ->public()
+            ->publicForSite()
             ->thisSite()
             ->indexable();
 
@@ -2100,6 +2164,11 @@ class Product extends Model
      * en per (user, fillFromProduct); niet gedeeld tussen requests.
      */
     private array $priceForUserMemo = [];
+
+    public function flushPriceMemo(): void
+    {
+        $this->priceForUserMemo = [];
+    }
 
     public function priceForUser(?User $user = null, bool $fillFromProduct = true)
     {

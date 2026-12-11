@@ -1504,6 +1504,8 @@ class Order extends Model
     {
         foreach ($this->orderProducts as $orderProduct) {
             if ($orderProduct->product) {
+                // Voorraad (en prijs) van de site waarop is besteld, niet van dit verzoek.
+                $orderProduct->product->useSite((string) $this->site_id);
                 // Een gekozen productoptie kan de voorraad met rust laten; de
                 // verkoopteller loopt dan wel gewoon door.
                 if ($orderProduct->product->use_stock && ! $orderProduct->skip_stock) {
@@ -1558,6 +1560,7 @@ class Order extends Model
     {
         foreach ($this->orderProducts as $orderProduct) {
             if ($orderProduct->product) {
+                $orderProduct->product->useSite((string) $this->site_id);
                 if ($orderProduct->product->use_stock && ! $orderProduct->skip_stock) {
                     if ($orderProduct->quantity < 0) {
                         $orderProduct->product->stock = $orderProduct->product->stock - $orderProduct->quantity;
@@ -1706,6 +1709,7 @@ class Order extends Model
         if (! $product) {
             return;
         }
+        $product->useSite((string) $this->site_id);
 
         // Spiegelt deductStock(): boekte deze regel nooit af, dan boekt hij
         // ook niets terug.

@@ -14,6 +14,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Dashed\DashedEcommerceCore\Models\Product;
+use Dashed\DashedEcommerceCore\Classes\ProductSiteOverlay;
 use Dashed\DashedEcommerceCore\Models\ProductGroup;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Dashed\DashedCore\Classes\Caching\CacheInvalidator;
@@ -122,6 +123,8 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
                 ->unique('user_id')
                 ->values();
         }
+
+        $hasSiteColumn = \Illuminate\Support\Facades\Schema::hasColumn('dashed__product_feed_data', 'site_id');
 
         foreach ($products as $product) {
             if (! $this->productStillExists($product)) {
@@ -260,6 +263,7 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
 
             $existingPayloads = DB::table('dashed__product_feed_data')
                 ->where('product_id', $product->id)
+                ->when($hasSiteColumn, fn ($q) => $q->where('site_id', ''))
                 ->pluck('payload', 'locale');
 
             $originalLocale = App::getLocale();
@@ -283,8 +287,8 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
                             'payload' => $json,
                             'updated_at' => now(),
                             'created_at' => now(),
-                        ]],
-                        ['product_id', 'locale'],
+                        ] + ($hasSiteColumn ? ['site_id' => ''] : [])],
+                        $hasSiteColumn ? ['product_id', 'locale', 'site_id'] : ['product_id', 'locale'],
                         ['payload', 'updated_at']
                     );
                 } catch (QueryException $e) {
@@ -297,6 +301,10 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
                 }
             }
             App::setLocale($originalLocale);
+
+            if ($hasSiteColumn) {
+                $this->writeSiteFeedRows($product);
+            }
         }
 
         // Aggregate fields + variation index + filter cleanup
@@ -402,6 +410,65 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
      * MySQL normaliseert een json-kolom (volgorde van sleutels, witruimte),
      * dus de opgeslagen tekst is niet te vergelijken met wat json_encode geeft.
      */
+    /**
+     * Een feedregel per site waar dit product iets anders doet (prijs, actieprijs,
+     * voorraad, zichtbaarheid), met het domein van die site in de links. Sites
+     * zonder afwijking krijgen geen eigen regel; de feed valt voor hen terug op
+     * de basisregel. Een regel die niet meer nodig is verdwijnt.
+     */
+    protected function writeSiteFeedRows(Product $product): void
+    {
+        $wanted = [];
+
+        foreach (\Dashed\DashedCore\Classes\Sites::getSites() as $site) {
+            $siteId = (string) $site['id'];
+
+            if (! ProductSiteOverlay::hasOverrides((int) $product->id, $siteId)) {
+                continue;
+            }
+
+            $original = App::getLocale();
+            foreach (Locales::getLocalesForSite($siteId) as $localeRow) {
+                $locale = $localeRow['id'];
+                $wanted[$siteId . '|' . $locale] = true;
+
+                $json = \Dashed\DashedCore\Classes\Sites::withOrderOrigin($siteId, $locale, function () use ($product, $siteId, $locale) {
+                    App::setLocale($locale);
+                    $product->useSite($siteId);
+                    $product->flushPriceMemo();
+
+                    try {
+                        return json_encode((new ProductFeedResource($product))->toArray(null), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    } finally {
+                        ProductSiteOverlay::restore($product);
+                        $product->flushPriceMemo();
+                    }
+                });
+
+                $existing = DB::table('dashed__product_feed_data')
+                    ->where(['product_id' => $product->id, 'locale' => $locale, 'site_id' => $siteId])
+                    ->value('payload');
+
+                if ($this->samePayload($existing, $json)) {
+                    continue;
+                }
+
+                DB::table('dashed__product_feed_data')->upsert(
+                    [['product_id' => $product->id, 'locale' => $locale, 'site_id' => $siteId, 'payload' => $json, 'updated_at' => now(), 'created_at' => now()]],
+                    ['product_id', 'locale', 'site_id'],
+                    ['payload', 'updated_at']
+                );
+            }
+            App::setLocale($original);
+        }
+
+        foreach (DB::table('dashed__product_feed_data')->where('product_id', $product->id)->where('site_id', '!=', '')->get(['id', 'site_id', 'locale']) as $row) {
+            if (! isset($wanted[$row->site_id . '|' . $row->locale])) {
+                DB::table('dashed__product_feed_data')->where('id', $row->id)->delete();
+            }
+        }
+    }
+
     private function samePayload(?string $stored, string $json): bool
     {
         return $stored !== null && $this->canonicalJson($stored) === $this->canonicalJson($json);

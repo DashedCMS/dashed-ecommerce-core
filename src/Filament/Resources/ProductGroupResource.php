@@ -110,6 +110,11 @@ class ProductGroupResource extends Resource
                     ->label(__('Openbaar'))
                     ->default(true)
                     ->helperText(__('Als je deze op NIET openbaar zet, worden alle variaties verborgen')),
+                Toggle::make('stock_per_site')
+                    ->label(__('Eigen voorraad per site'))
+                    ->helperText(__('Uit: alle sites delen één voorraad. Een product kan dit zelf anders instellen.'))
+                    ->hidden(fn (Get $get) => ! (Sites::getAmountOfSites() > 1))
+                    ->default(false),
                 Toggle::make('showable_in_index')
                     ->label(__('Tonen in index'))
                     ->default(true)

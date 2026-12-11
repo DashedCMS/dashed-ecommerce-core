@@ -48,6 +48,7 @@ class POSSettingsPage extends Page
         $formData["pos_auto_print_other_orders"] = Customsetting::get('pos_auto_print_other_orders', null, false);
         $formData["pos_allow_proforma"] = Customsetting::get('pos_allow_proforma', null, false);
         $formData["pos_enabled"] = Customsetting::get('pos_enabled', null, false);
+        $formData["pos_site_id"] = Customsetting::get('pos_site_id', Sites::getFirstSite()['id'], '');
         $formData["pos_layout"] = Customsetting::get('pos_layout', null, 'classic');
 
         $this->form->fill($formData);
@@ -62,6 +63,12 @@ class POSSettingsPage extends Page
             Toggle::make("pos_enabled")
                 ->reactive()
                 ->label(__('POS activeren')),
+            Select::make("pos_site_id")
+                ->label(__('Site van de kassa'))
+                ->helperText(__('De kassa verkoopt voor deze site: producten, prijzen, voorraad, betaalmethodes en bestellingen. Leeg: de site van het domein waarop de kassa open staat.'))
+                ->options(collect(Sites::getSites())->pluck('name', 'id')->all())
+                ->placeholder(__('Volgt het domein'))
+                ->visible(fn (Get $get) => Sites::getAmountOfSites() > 1 && $get("pos_enabled")),
             Select::make("pos_layout")
                 ->label(__('Kassa-layout'))
                 ->helperText(__('Klassiek = de bestaande indeling. Modern = de nieuwe, opgeschoonde indeling.'))
@@ -180,6 +187,9 @@ class POSSettingsPage extends Page
     public function submit()
     {
         $sites = Sites::getSites();
+
+        // Geldt voor de installatie; staat op de eerste site, zoals de IP-lijst.
+        Customsetting::set('pos_site_id', (string) ($this->form->getState()["pos_site_id"] ?? ''), Sites::getFirstSite()['id']);
 
         foreach ($sites as $site) {
             if ($this->form->getState()["pos_enabled"]) {

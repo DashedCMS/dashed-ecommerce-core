@@ -37,6 +37,7 @@ class EnsurePointOfSaleAccess
     {
         return [
             static::class,
+            UsePosSite::class,
             EnsureCmsIpAllowed::class,
             EnsureCmsSessionIsActive::class,
             EnsureMfaIsSetUp::class,

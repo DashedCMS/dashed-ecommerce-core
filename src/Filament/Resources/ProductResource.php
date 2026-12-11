@@ -110,6 +110,8 @@ class ProductResource extends Resource
 
         $newSchema = [];
 
+        $newSchema[] = \Dashed\DashedEcommerceCore\Filament\Support\ProductSiteForm::section();
+
         $newSchema[] = Section::make(__('Algemene instellingen'))
             ->columnSpanFull()
             ->schema([
