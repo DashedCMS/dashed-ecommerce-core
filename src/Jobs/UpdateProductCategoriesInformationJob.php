@@ -41,7 +41,7 @@ class UpdateProductCategoriesInformationJob implements ShouldQueue, ShouldBeUniq
 
         foreach ($ids as $id) {
             foreach ($locales as $locale) {
-                Cache::forget('product-category-url-' . $id . '-' . $locale);
+                \Dashed\DashedEcommerceCore\Classes\UrlCacheKeys::forget('product-category-url-' . $id . '-' . $locale);
             }
             Cache::forget('product-category-childs-' . $id);
             Cache::forget('product-category-first-childs-' . $id);

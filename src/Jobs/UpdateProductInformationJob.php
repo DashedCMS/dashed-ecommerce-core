@@ -242,8 +242,8 @@ class UpdateProductInformationJob implements ShouldQueue, ShouldBeUniqueUntilPro
             // Cache clears
             Product::forgetShowableCharacteristics($product->id);
             foreach ($locales as $locale => $localeName) {
-                Cache::forget('product-' . $product->id . '-url-' . $locale . '-force-yes');
-                Cache::forget('product-' . $product->id . '-url-' . $locale . '-force-no');
+                \Dashed\DashedEcommerceCore\Classes\UrlCacheKeys::forget('product-' . $product->id . '-url-' . $locale . '-force-yes');
+                \Dashed\DashedEcommerceCore\Classes\UrlCacheKeys::forget('product-' . $product->id . '-url-' . $locale . '-force-no');
             }
 
             // Het product kan tijdens deze job definitief verwijderd zijn (bijv. een

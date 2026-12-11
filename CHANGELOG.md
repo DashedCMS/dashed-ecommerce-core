@@ -2,6 +2,11 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.251.1 - 2026-12-11
+
+### Fixed
+- De URL-cache van producten en categorieen heeft het domein in de sleutel (`UrlCacheKeys`). Voorheen bepaalde de eerste aanvrager (verzoek op lovoraliving.de of een queue-job) wat feed, sitemap en mails kregen.
+
 ## v4.251.0 - 2026-12-11
 
 ### Added

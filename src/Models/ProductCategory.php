@@ -146,7 +146,7 @@ class ProductCategory extends Model
             $locale = app()->getLocale();
         }
 
-        return Cache::rememberForever('product-category-url-' . $this->id . '-' . $locale, function () use ($locale) {
+        return Cache::rememberForever(\Dashed\DashedEcommerceCore\Classes\UrlCacheKeys::scoped('product-category-url-' . $this->id . '-' . $locale), function () use ($locale) {
             // Queries instead of the childs/products relations: loading every product of every category kept them
             // all in memory and made UpdateProductCategoriesInformationJob run out of memory (Lovora, 49 categories).
             if (! $this->childs()->exists()) {

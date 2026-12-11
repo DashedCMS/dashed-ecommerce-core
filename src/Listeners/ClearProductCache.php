@@ -22,7 +22,7 @@ class ClearProductCache
     public function handle(ProductSavedEvent $event): void
     {
         foreach (Locales::getLocalesArray() as $key => $locale) {
-            Cache::forget('product-' . $event->product->id . '-url-' . $key);
+            \Dashed\DashedEcommerceCore\Classes\UrlCacheKeys::forget('product-' . $event->product->id . '-url-' . $key);
         }
         \Dashed\DashedEcommerceCore\Models\Product::forgetShowableCharacteristics($event->product->id);
     }

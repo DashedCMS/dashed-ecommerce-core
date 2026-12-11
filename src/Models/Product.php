@@ -706,7 +706,7 @@ class Product extends Model
             $locale = app()->getLocale();
         }
 
-        return Cache::remember('product-'.$this->id.'-url-'.$locale.'-force-'.($forceOwnUrl ? 'yes' : 'no'), 60 * 5, function () use ($locale, $forceOwnUrl) {
+        return Cache::remember(\Dashed\DashedEcommerceCore\Classes\UrlCacheKeys::scoped('product-'.$this->id.'-url-'.$locale.'-force-'.($forceOwnUrl ? 'yes' : 'no')), 60 * 5, function () use ($locale, $forceOwnUrl) {
             if ($this->productGroup && $this->productGroup->only_show_parent_product && ! $forceOwnUrl) {
                 return $this->productGroup->getUrl($locale);
             } else {
