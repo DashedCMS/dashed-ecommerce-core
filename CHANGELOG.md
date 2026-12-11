@@ -2,6 +2,11 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.250.1 - 2026-12-11
+
+### Fixed
+- De migratie `add_site_id_to_product_feed_data` mislukte op MySQL: de oude unieke index kon niet weg omdat de foreign key op `product_id` hem nodig heeft, en een tweede run sloeg de indexwissel over. De nieuwe index komt nu eerst, elke stap controleert zijn eigen staat en de migratie is herhaalbaar. Een database waar v4.250.0 al halverwege liep (kolom `site_id` wel, nieuwe index niet) herstelt zich door `php artisan migrate` na het verwijderen van de rij `2026_12_11_120000_add_site_id_to_product_feed_data` uit `migrations`.
+
 ## v4.250.0 - 2026-12-11
 
 ### Added
