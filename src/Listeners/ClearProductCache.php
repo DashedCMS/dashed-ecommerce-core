@@ -2,7 +2,6 @@
 
 namespace Dashed\DashedEcommerceCore\Listeners;
 
-use Illuminate\Support\Facades\Cache;
 use Dashed\DashedCore\Classes\Locales;
 use Dashed\DashedEcommerceCore\Events\Products\ProductSavedEvent;
 
