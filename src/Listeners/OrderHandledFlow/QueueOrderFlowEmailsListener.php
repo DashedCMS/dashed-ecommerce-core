@@ -90,7 +90,7 @@ class QueueOrderFlowEmailsListener implements ShouldQueue
             // ziet de klant in elke vervolg-mail dezelfde review-link en kunnen
             // we conversie per platform meten. Null = geen URLs ingesteld en
             // ook geen fallback in Customsetting; mailer regelt dat verder.
-            $picked = $flow->pickReviewUrl();
+            $picked = $flow->pickReviewUrl($order->site_id);
 
             try {
                 $enrollment = OrderFlowEnrollment::create([

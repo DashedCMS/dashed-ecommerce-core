@@ -20,10 +20,10 @@ class BackfillOrderFlowEnrollmentReviewUrls extends Command
             ->where(function ($q) {
                 $q->whereNull('chosen_review_url')->orWhere('chosen_review_url', '');
             })
-            ->with('flow')
+            ->with(['flow', 'order'])
             ->chunkById(500, function ($enrollments) use (&$filled, &$skipped) {
                 foreach ($enrollments as $enrollment) {
-                    $picked = $enrollment->flow?->pickReviewUrl();
+                    $picked = $enrollment->flow?->pickReviewUrl($enrollment->order?->site_id);
                     if (! $picked || empty($picked['url'])) {
                         $skipped++;
 

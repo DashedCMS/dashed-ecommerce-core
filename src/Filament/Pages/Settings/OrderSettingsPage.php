@@ -20,6 +20,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Dashed\DashedCore\Models\Customsetting;
+use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 use Filament\Forms\Components\CheckboxList;
 use Dashed\DashedEcommerceCore\Models\Order;
 use Filament\Infolists\Components\TextEntry;
@@ -94,11 +95,14 @@ class OrderSettingsPage extends Page
             $formData["cart_suggestions_fallback_random_{$site['id']}"] = filter_var(Customsetting::get('cart_suggestions_fallback_random', $site['id'], '1'), FILTER_VALIDATE_BOOLEAN);
         }
 
-        $formData["apis"] = Customsetting::get('apis', null, []);
-        $formData["attribution_tracking_enabled"] = (bool) Customsetting::get('attribution_tracking_enabled', null, true);
-        $formData["attribution_show_on_invoice"] = (bool) Customsetting::get('attribution_show_on_invoice', null, false);
-        $formData["order_handled_flow_review_url"] = (string) Customsetting::get('order_handled_flow_review_url', null, '');
-        $formData["order_flow_max_sends_per_run"] = (int) Customsetting::get('order_flow_max_sends_per_run', null, 0);
+        $formData = array_merge($formData, PerSiteSettings::load(self::SITE_FIELDS, $sites));
+        foreach ($sites as $site) {
+            $formData["apis_{$site['id']}"] = Customsetting::get('apis', $site['id'], []) ?? [];
+            $formData["attribution_tracking_enabled_{$site['id']}"] = (bool) ($formData["attribution_tracking_enabled_{$site['id']}"] ?? true);
+            $formData["attribution_show_on_invoice_{$site['id']}"] = (bool) ($formData["attribution_show_on_invoice_{$site['id']}"] ?? false);
+            $formData["order_handled_flow_review_url_{$site['id']}"] = (string) ($formData["order_handled_flow_review_url_{$site['id']}"] ?? '');
+            $formData["order_flow_max_sends_per_run_{$site['id']}"] = (int) ($formData["order_flow_max_sends_per_run_{$site['id']}"] ?? 0);
+        }
         $formData["invoice_printer_connector_type"] = Customsetting::get('invoice_printer_connector_type', null, '');
         $formData["invoice_printer_connector_descriptor"] = Customsetting::get('invoice_printer_connector_descriptor', null, '');
         $formData["packing_slip_printer_connector_type"] = Customsetting::get('packing_slip_printer_connector_type', null, '');
@@ -133,77 +137,8 @@ class OrderSettingsPage extends Page
         }
 
         $newSchema = [
-            Repeater::make('apis')
-                ->label(__('APIs'))
-                ->helperText(__('Stel hier in welke APIs er bij een nieuwe bestelling aangeroepen moeten worden.'))
-                ->visible(count(forms()->builder('orderApiClasses')))
-                ->reactive()
-                ->schema(fn (Get $get) => array_merge([
-                    Select::make('class')
-                        ->label(__('API class'))
-                        ->options(collect(forms()->builder('orderApiClasses'))->pluck('name', 'class')->toArray())
-                        ->searchable()
-                        ->preload()
-                        ->required()
-                        ->reactive(),
-                    Toggle::make('sync_always')
-                        ->label(__('Altijd synchroniseren (ook zonder marketing-toestemming)'))
-                        ->helperText(__('Standaard wordt deze API alleen aangeroepen als de klant in de checkout marketing-toestemming heeft gegeven. Zet aan om altijd te syncen.'))
-                        ->default(false)
-                        ->columnSpanFull(),
-                ], $apiFields))
-                ->columnSpanFull()
-                ->addActionLabel(__('API toevoegen'))
-                ->columns([
-                    'default' => 1,
-                    'lg' => 2,
-                ]),
-        ];
-
-        $tabGroups[] = Section::make()->columnSpanFull()
-            ->schema($newSchema)
-            ->visible(count(forms()->builder('orderApiClasses')))
-            ->columns([
-                'default' => 1,
-                'lg' => 2,
-            ]);
-
-        $newSchema = [
             TextEntry::make('label')
                 ->state("Algemene instelling voor bestellingen"),
-            Section::make(__('UTM- / herkomst-tracking'))
-                ->description(__('Vangt UTM-parameters (utm_source, utm_medium, ...) en click-IDs (gclid, fbclid, msclkid) automatisch op uit de querystring zodra een bezoeker op de webshop landt. Deze waardes worden bewaard op de winkelwagen en bij plaatsing op de bestelling, zodat je per bestelling kunt zien via welk kanaal of welke campagne een klant binnenkwam.'))
-                ->columnSpanFull()
-                ->schema([
-                    Toggle::make('attribution_tracking_enabled')
-                        ->label(__('UTM-tracking inschakelen'))
-                        ->helperText(__('Als dit uitstaat, slaat de middleware geen UTM-parameters meer op. Bestaande data op orders blijft bewaard.'))
-                        ->default(true),
-                    Toggle::make('attribution_show_on_invoice')
-                        ->label(__('Toon UTM-velden in factuur-PDF'))
-                        ->helperText(__('Voegt een klein blok met de bron-, medium- en campagne-waardes onderaan de factuur toe. Standaard uit, want klanten hoeven dit normaal niet te zien.'))
-                        ->default(false),
-                ])
-                ->columns(2),
-            Section::make(__('Order opvolg flow'))
-                ->description(__('Globale fallback voor de :reviewUrl: variabele in de order-opvolg-mails. Wordt alleen gebruikt wanneer een flow geen eigen review-URLs heeft staan.'))
-                ->columnSpanFull()
-                ->schema([
-                    TextInput::make('order_handled_flow_review_url')
-                        ->label(__('Standaard review-URL'))
-                        ->helperText(__('Wordt als :reviewUrl: in opvolg-mails ingevuld wanneer de flow zelf geen review-URLs heeft staan. Vul per flow meerdere URLs in om A/B-testen tussen platformen mogelijk te maken.'))
-                        ->url()
-                        ->maxLength(2048)
-                        ->columnSpanFull(),
-                    TextInput::make('order_flow_max_sends_per_run')
-                        ->label(__('Max. opvolg-mails per verzendronde'))
-                        ->helperText(__('Begrenst hoeveel opvolg-mails de verzender per run (uurlijks) verstuurt. Handig om een grote achterstand gespreid te versturen i.p.v. in één keer. 0 = geen limiet.'))
-                        ->numeric()
-                        ->minValue(0)
-                        ->default(0)
-                        ->columnSpanFull(),
-                ])
-                ->columns(1),
             Section::make(__('Facturen printer'))->columnSpanFull()
                 ->schema([
                     Select::make("invoice_printer_connector_type")
@@ -285,6 +220,64 @@ class OrderSettingsPage extends Page
                     ->label(__('Omzetalarm'))
                     ->helperText(__('Mail en melding als er drie uur lang duidelijk minder betaalde bestellingen binnenkomen dan normaal op dat moment van de week. Meestal betekent dat een kapotte checkout of betaalprovider.'))
                     ->columnSpanFull(),
+                Repeater::make("apis_{$site['id']}")
+                    ->label(__('APIs'))
+                    ->helperText(__('Stel hier in welke APIs er bij een nieuwe bestelling aangeroepen moeten worden.'))
+                    ->visible(count(forms()->builder('orderApiClasses')))
+                    ->reactive()
+                    ->schema(fn (Get $get) => array_merge([
+                        Select::make('class')
+                            ->label(__('API class'))
+                            ->options(collect(forms()->builder('orderApiClasses'))->pluck('name', 'class')->toArray())
+                            ->searchable()
+                            ->preload()
+                            ->required()
+                            ->reactive(),
+                        Toggle::make('sync_always')
+                            ->label(__('Altijd synchroniseren (ook zonder marketing-toestemming)'))
+                            ->helperText(__('Standaard wordt deze API alleen aangeroepen als de klant in de checkout marketing-toestemming heeft gegeven. Zet aan om altijd te syncen.'))
+                            ->default(false)
+                            ->columnSpanFull(),
+                    ], $apiFields))
+                    ->columnSpanFull()
+                    ->addActionLabel(__('API toevoegen'))
+                    ->columns([
+                        'default' => 1,
+                        'lg' => 2,
+                    ]),
+                Section::make(__('UTM- / herkomst-tracking'))
+                    ->description(__('Vangt UTM-parameters (utm_source, utm_medium, ...) en click-IDs (gclid, fbclid, msclkid) automatisch op uit de querystring zodra een bezoeker op de webshop landt. Deze waardes worden bewaard op de winkelwagen en bij plaatsing op de bestelling, zodat je per bestelling kunt zien via welk kanaal of welke campagne een klant binnenkwam.'))
+                    ->columnSpanFull()
+                    ->schema([
+                        Toggle::make("attribution_tracking_enabled_{$site['id']}")
+                            ->label(__('UTM-tracking inschakelen'))
+                            ->helperText(__('Als dit uitstaat, slaat de middleware geen UTM-parameters meer op. Bestaande data op orders blijft bewaard.'))
+                            ->default(true),
+                        Toggle::make("attribution_show_on_invoice_{$site['id']}")
+                            ->label(__('Toon UTM-velden in factuur-PDF'))
+                            ->helperText(__('Voegt een klein blok met de bron-, medium- en campagne-waardes onderaan de factuur toe. Standaard uit, want klanten hoeven dit normaal niet te zien.'))
+                            ->default(false),
+                    ])
+                    ->columns(2),
+                Section::make(__('Order opvolg flow'))
+                    ->description(__('Globale fallback voor de :reviewUrl: variabele in de order-opvolg-mails. Wordt alleen gebruikt wanneer een flow geen eigen review-URLs heeft staan.'))
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make("order_handled_flow_review_url_{$site['id']}")
+                            ->label(__('Standaard review-URL'))
+                            ->helperText(__('Wordt als :reviewUrl: in opvolg-mails ingevuld wanneer de flow zelf geen review-URLs heeft staan. Vul per flow meerdere URLs in om A/B-testen tussen platformen mogelijk te maken.'))
+                            ->url()
+                            ->maxLength(2048)
+                            ->columnSpanFull(),
+                        TextInput::make("order_flow_max_sends_per_run_{$site['id']}")
+                            ->label(__('Max. opvolg-mails per verzendronde'))
+                            ->helperText(__('Begrenst hoeveel opvolg-mails de verzender per run (uurlijks) verstuurt voor bestellingen van deze site. Handig om een grote achterstand gespreid te versturen i.p.v. in één keer. 0 = geen limiet.'))
+                            ->numeric()
+                            ->minValue(0)
+                            ->default(0)
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(1),
                 Section::make(__('Admin notificaties per bestel kanaal'))
                     ->columnSpanFull()
                     ->schema(
@@ -403,6 +396,31 @@ class OrderSettingsPage extends Page
             ->statePath('data');
     }
 
+    /**
+     * Per site, met de tab van die site. `apis` en de review-URL horen bij de
+     * winkel waar de bestelling binnenkomt; ze stonden eerst op de eerste site.
+     */
+    public const SITE_FIELDS = [
+        'attribution_tracking_enabled' => ['attribution_tracking_enabled', true],
+        'attribution_show_on_invoice' => ['attribution_show_on_invoice', false],
+        'order_handled_flow_review_url' => ['order_handled_flow_review_url', ''],
+        'order_flow_max_sends_per_run' => ['order_flow_max_sends_per_run', 0],
+    ];
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    public static function storeSiteSettings(array $state, ?array $sites = null): void
+    {
+        PerSiteSettings::persist($state, [
+            'attribution_tracking_enabled' => ['attribution_tracking_enabled', fn ($v) => (bool) ($v ?? true)],
+            'attribution_show_on_invoice' => ['attribution_show_on_invoice', fn ($v) => (bool) $v],
+            'order_handled_flow_review_url' => ['order_handled_flow_review_url', fn ($v) => (string) ($v ?? '')],
+            'order_flow_max_sends_per_run' => ['order_flow_max_sends_per_run', fn ($v) => (int) ($v ?? 0)],
+            'apis' => ['apis', fn ($v) => array_values((array) ($v ?? []))],
+        ], $sites);
+    }
+
     public function submit()
     {
         $sites = Sites::getSites();
@@ -468,11 +486,7 @@ class OrderSettingsPage extends Page
             Customsetting::set('cart_suggestions_fallback_random', $this->form->getState()["cart_suggestions_fallback_random_{$site['id']}"] ? '1' : '0', $site['id']);
         }
 
-        Customsetting::set('apis', $this->form->getState()["apis"] ?? []);
-        Customsetting::set('attribution_tracking_enabled', (bool) ($this->form->getState()['attribution_tracking_enabled'] ?? true));
-        Customsetting::set('attribution_show_on_invoice', (bool) ($this->form->getState()['attribution_show_on_invoice'] ?? false));
-        Customsetting::set('order_handled_flow_review_url', (string) ($this->form->getState()['order_handled_flow_review_url'] ?? ''));
-        Customsetting::set('order_flow_max_sends_per_run', (int) ($this->form->getState()['order_flow_max_sends_per_run'] ?? 0));
+        static::storeSiteSettings($formState, $sites);
 
         foreach ($locales as $locale) {
             Customsetting::set('track_and_trace_mail_enabled', (bool) ($this->form->getState()["track_and_trace_mail_enabled_{$locale['id']}"] ?? true), null, $locale['id']);
@@ -510,7 +524,7 @@ class OrderSettingsPage extends Page
                 ->modalSubmitActionLabel(__('Backfill starten'))
                 ->form(function () {
                     $apiOptions = [];
-                    foreach (Customsetting::get('apis', null, []) ?? [] as $configuredApi) {
+                    foreach (Customsetting::get('apis', Sites::getActive(), []) ?? [] as $configuredApi) {
                         if (! is_array($configuredApi) || empty($configuredApi['class'])) {
                             continue;
                         }
@@ -607,6 +621,7 @@ class OrderSettingsPage extends Page
                         batchSize: (int) ($data['batch_size'] ?? 50),
                         orderOrigins: array_values($data['order_origins'] ?? []),
                         startedByUserId: auth()->id(),
+                        siteId: Sites::getActive(),
                     );
 
                     Notification::make()

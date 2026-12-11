@@ -1233,7 +1233,7 @@ trait CreateManualOrderActions
     public function finishPaidOrder(Order $order)
     {
         $order->changeStatus('paid');
-        $order->changeFulfillmentStatus(POSHelper::fulfillmentStatusAfterPayment());
+        $order->changeFulfillmentStatus(POSHelper::fulfillmentStatusAfterPayment($order->site_id));
 
         $this->printReceipt($order);
         $hasCashPayment = false;

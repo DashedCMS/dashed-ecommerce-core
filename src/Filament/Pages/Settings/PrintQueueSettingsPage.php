@@ -15,7 +15,9 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Placeholder;
+use Dashed\DashedCore\Classes\Sites;
 use Dashed\DashedCore\Models\Customsetting;
+use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 use Dashed\DashedCore\Traits\HasSettingsPermission;
 use Dashed\DashedEcommerceCore\Filament\Resources\PrinterResource;
 
@@ -68,16 +70,33 @@ class PrintQueueSettingsPage extends Page
         ];
     }
 
+    /**
+     * Per site: veldnaam => [sleutel, standaard]. De veldnaam heeft geen punt
+     * (Filament leest een punt als geneste staat).
+     */
+    public const SITE_FIELDS = [
+        'auto_print_on_new_order' => ['print_queue.auto_print_on_new_order', null],
+        'auto_print_label_on_generated' => ['print_queue.auto_print_label_on_generated', null],
+        'label_sync_interval_minutes' => ['print_queue.label_sync_interval_minutes', '1'],
+    ];
+
     public function mount(): void
     {
-        $formData = [
-            'auto_print_on_new_order' => (bool) Customsetting::get('print_queue.auto_print_on_new_order', null, null),
-            'auto_print_label_on_generated' => (bool) Customsetting::get('print_queue.auto_print_label_on_generated', null, null),
-            'health_check_threshold_seconds' => (int) Customsetting::get('print_queue.health_check_threshold_seconds', null, '60'),
-            'label_sync_interval_minutes' => (int) Customsetting::get('print_queue.label_sync_interval_minutes', null, '1'),
-            'job_retention_days' => (int) Customsetting::get('print_queue.job_retention_days', null, '90'),
-            'failed_job_retention_days' => (int) Customsetting::get('print_queue.failed_job_retention_days', null, '365'),
-        ];
+        $formData = PerSiteSettings::load(self::SITE_FIELDS);
+
+        foreach (Sites::getSites() as $site) {
+            $sid = $site['id'];
+            $formData["auto_print_on_new_order_{$sid}"] = (bool) $formData["auto_print_on_new_order_{$sid}"];
+            $formData["auto_print_label_on_generated_{$sid}"] = (bool) $formData["auto_print_label_on_generated_{$sid}"];
+            $formData["label_sync_interval_minutes_{$sid}"] = (int) $formData["label_sync_interval_minutes_{$sid}"];
+        }
+
+        // Printers hebben geen site, dus deze drie gelden voor de hele installatie
+        // en staan op de eerste site.
+        $firstSiteId = Sites::getFirstSite()['id'];
+        $formData['health_check_threshold_seconds'] = (int) Customsetting::get('print_queue.health_check_threshold_seconds', $firstSiteId, '60');
+        $formData['job_retention_days'] = (int) Customsetting::get('print_queue.job_retention_days', $firstSiteId, '90');
+        $formData['failed_job_retention_days'] = (int) Customsetting::get('print_queue.failed_job_retention_days', $firstSiteId, '365');
 
         $this->form->fill($formData);
     }
@@ -125,45 +144,58 @@ class PrintQueueSettingsPage extends Page
                             . '</div>'
                         )),
                 ]),
-            Section::make(__('Automatisch printen'))
+            PerSiteSettings::tabs(function (array $site): array {
+                $f = fn (string $name) => PerSiteSettings::field($name, $site['id']);
+
+                return [
+                    Section::make(__('Automatisch printen'))
+                        ->columnSpanFull()
+                        ->schema([
+                            Toggle::make($f('auto_print_on_new_order'))
+                                ->label(__('Automatisch pakbon printen na betaling'))
+                                ->helperText(__('Voegt een pakbon-job toe aan de wachtrij zodra een bestelling betaald is (niet bij onbetaalde/afgehaakte bestellingen). Dit werkt alleen als minstens 1 printer type "pakbon" of "beide" actief is.')),
+                            Toggle::make($f('auto_print_label_on_generated'))
+                                ->label(__('Automatisch verzendlabel printen zodra label is aangemaakt'))
+                                ->helperText(__('Pakt verzendlabels op die door MyParcel of Veloyd zijn gegenereerd. Werkt alleen als minstens 1 printer type "label" of "beide" actief is.')),
+                        ])
+                        ->columns(1),
+                    Section::make(__('Sync'))
+                        ->columnSpanFull()
+                        ->schema([
+                            TextInput::make($f('label_sync_interval_minutes'))
+                                ->label(__('Sync interval verzendlabels (minuten)'))
+                                ->helperText(__('Hoe vaak verzendlabels van shipping providers worden opgehaald.'))
+                                ->numeric()
+                                ->minValue(1)
+                                ->maxValue(60),
+                        ])
+                        ->columns(1),
+                ];
+            }),
+            Section::make(__('Health'))
+                ->description(__('Geldt voor alle sites: printers hebben geen eigen site.'))
                 ->columnSpanFull()
                 ->schema([
-                    Toggle::make('auto_print_on_new_order')
-                        ->label(__('Automatisch pakbon printen na betaling'))
-                        ->helperText(__('Voegt een pakbon-job toe aan de wachtrij zodra een bestelling betaald is (niet bij onbetaalde/afgehaakte bestellingen). Dit werkt alleen als minstens 1 printer type "pakbon" of "beide" actief is.')),
-                    Toggle::make('auto_print_label_on_generated')
-                        ->label(__('Automatisch verzendlabel printen zodra label is aangemaakt'))
-                        ->helperText(__('Pakt verzendlabels op die door MyParcel of Veloyd zijn gegenereerd. Werkt alleen als minstens 1 printer type "label" of "beide" actief is.')),
-                ])
-                ->columns(1),
-            Section::make(__('Sync en health'))
-                ->columnSpanFull()
-                ->schema([
-                    TextInput::make('label_sync_interval_minutes')
-                        ->label(__('Sync interval verzendlabels (minuten)'))
-                        ->helperText(__('Hoe vaak verzendlabels van shipping providers worden opgehaald.'))
-                        ->numeric()
-                        ->minValue(1)
-                        ->maxValue(60),
                     TextInput::make('health_check_threshold_seconds')
                         ->label(__('Health check threshold (seconden)'))
-                        ->helperText(__('Een printer wordt als offline gemarkeerd als de laatste ping langer geleden is dan dit aantal seconden.'))
+                        ->helperText(__('Een printer wordt als offline gemarkeerd als de laatste ping langer geleden is dan dit aantal seconden. Geldt voor alle sites.'))
                         ->numeric()
                         ->minValue(15)
                         ->maxValue(600),
                 ])
-                ->columns(2),
+                ->columns(1),
             Section::make(__('Retentie'))
+                ->description(__('Geldt voor alle sites.'))
                 ->columnSpanFull()
                 ->schema([
                     TextInput::make('job_retention_days')
                         ->label(__('Bewaar afgeronde print jobs (dagen)'))
-                        ->helperText(__('Afgeronde print jobs ouder dan dit aantal dagen worden opgeschoond.'))
+                        ->helperText(__('Afgeronde print jobs ouder dan dit aantal dagen worden opgeschoond. Geldt voor alle sites.'))
                         ->numeric()
                         ->minValue(7),
                     TextInput::make('failed_job_retention_days')
                         ->label(__('Bewaar mislukte print jobs (dagen)'))
-                        ->helperText(__('Mislukte print jobs ouder dan dit aantal dagen worden opgeschoond.'))
+                        ->helperText(__('Mislukte print jobs ouder dan dit aantal dagen worden opgeschoond. Geldt voor alle sites.'))
                         ->numeric()
                         ->minValue(30),
                 ])
@@ -173,18 +205,29 @@ class PrintQueueSettingsPage extends Page
 
     public function submit(): void
     {
-        $formState = $this->form->getState();
-
-        Customsetting::set('print_queue.auto_print_on_new_order', (bool) ($formState['auto_print_on_new_order'] ?? false));
-        Customsetting::set('print_queue.auto_print_label_on_generated', (bool) ($formState['auto_print_label_on_generated'] ?? false));
-        Customsetting::set('print_queue.health_check_threshold_seconds', (int) ($formState['health_check_threshold_seconds'] ?? 60));
-        Customsetting::set('print_queue.label_sync_interval_minutes', (int) ($formState['label_sync_interval_minutes'] ?? 1));
-        Customsetting::set('print_queue.job_retention_days', (int) ($formState['job_retention_days'] ?? 90));
-        Customsetting::set('print_queue.failed_job_retention_days', (int) ($formState['failed_job_retention_days'] ?? 365));
+        static::store($this->form->getState());
 
         Notification::make()
             ->title(__('De print queue instellingen zijn opgeslagen'))
             ->success()
             ->send();
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    public static function store(array $state, ?array $sites = null): void
+    {
+        PerSiteSettings::persist($state, [
+            'auto_print_on_new_order' => ['print_queue.auto_print_on_new_order', fn ($v) => (bool) $v],
+            'auto_print_label_on_generated' => ['print_queue.auto_print_label_on_generated', fn ($v) => (bool) $v],
+            'label_sync_interval_minutes' => ['print_queue.label_sync_interval_minutes', fn ($v) => (int) ($v ?? 1)],
+        ], $sites);
+
+        // Installatie-breed, op de eerste site; hier leest de opruimer ze ook.
+        $firstSiteId = ($sites ?? Sites::getSites())[0]['id'];
+        Customsetting::set('print_queue.health_check_threshold_seconds', (int) ($state['health_check_threshold_seconds'] ?? 60), $firstSiteId);
+        Customsetting::set('print_queue.job_retention_days', (int) ($state['job_retention_days'] ?? 90), $firstSiteId);
+        Customsetting::set('print_queue.failed_job_retention_days', (int) ($state['failed_job_retention_days'] ?? 365), $firstSiteId);
     }
 }

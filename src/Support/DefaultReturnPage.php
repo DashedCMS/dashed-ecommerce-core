@@ -9,7 +9,8 @@ class DefaultReturnPage
 {
     public static function createIfMissing(): ?Page
     {
-        if (\Dashed\DashedCore\Models\Customsetting::get('return_page_id')) {
+        // De standaardpagina staat op de eerste site; andere sites kiezen hun eigen pagina.
+        if (\Dashed\DashedCore\Models\Customsetting::get('return_page_id', \Dashed\DashedCore\Classes\Sites::getFirstSite()['id'])) {
             return null;
         }
 
@@ -52,7 +53,11 @@ class DefaultReturnPage
 
         $page->save();
 
-        \Dashed\DashedCore\Models\Customsetting::set('return_page_id', $page->id);
+        foreach (\Dashed\DashedCore\Classes\Sites::getSites() as $site) {
+            if (! \Dashed\DashedCore\Models\Customsetting::get('return_page_id', $site['id'])) {
+                \Dashed\DashedCore\Models\Customsetting::set('return_page_id', $page->id, $site['id']);
+            }
+        }
 
         return $page;
     }

@@ -10,31 +10,34 @@ class ReturnAutoAcceptEvaluator
     public function shouldAutoAccept(OrderReturn $orderReturn): bool
     {
         try {
-            if (! (bool) Customsetting::get('returns_auto_accept_enabled')) {
-                return false;
-            }
-
             $order = $orderReturn->order;
             if (! $order) {
                 return false;
             }
 
-            $maxDays = (int) (Customsetting::get('returns_auto_accept_max_days') ?: 14);
+            // De voorwaarden staan per site: die van de site van de bestelling gelden.
+            $siteId = $order->site_id;
+
+            if (! (bool) Customsetting::get('returns_auto_accept_enabled', $siteId)) {
+                return false;
+            }
+
+            $maxDays = (int) (Customsetting::get('returns_auto_accept_max_days', $siteId) ?: 14);
             if ($order->created_at && $order->created_at->diffInDays(now()) > $maxDays) {
                 return false;
             }
 
-            $excludedOrigins = (array) (Customsetting::get('returns_auto_accept_excluded_order_origins') ?: []);
+            $excludedOrigins = (array) (Customsetting::get('returns_auto_accept_excluded_order_origins', $siteId) ?: []);
             if (in_array($order->order_origin, $excludedOrigins, true)) {
                 return false;
             }
 
-            $excludedCategoryIds = array_map('intval', (array) (Customsetting::get('returns_auto_accept_excluded_category_ids') ?: []));
+            $excludedCategoryIds = array_map('intval', (array) (Customsetting::get('returns_auto_accept_excluded_category_ids', $siteId) ?: []));
             if ($excludedCategoryIds && $this->containsExcludedCategory($orderReturn, $excludedCategoryIds)) {
                 return false;
             }
 
-            $maxAmount = Customsetting::get('returns_auto_accept_max_amount');
+            $maxAmount = Customsetting::get('returns_auto_accept_max_amount', $siteId);
             if ($maxAmount !== null && $maxAmount !== '' && $this->returnAmount($orderReturn) > (float) $maxAmount) {
                 return false;
             }

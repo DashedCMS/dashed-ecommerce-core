@@ -19,6 +19,7 @@ use Filament\Infolists\Components\TextEntry;
 use Dashed\DashedEcommerceCore\Classes\Orders;
 use Filament\Schemas\Components\Utilities\Get;
 use Dashed\DashedEcommerceCore\Classes\POSHelper;
+use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 use Dashed\DashedCore\Traits\HasSettingsPermission;
 
 class POSSettingsPage extends Page
@@ -35,104 +36,121 @@ class POSSettingsPage extends Page
     protected string $view = 'dashed-core::settings.pages.default-settings';
     public array $data = [];
 
+    /**
+     * veldnaam => [sleutel, standaard]. Elke site heeft zijn eigen kassa-instellingen;
+     * `pos_site_id` (welke site de kassa verkoopt) staat los hiervan en geldt voor
+     * de hele installatie.
+     */
+    public const SITE_FIELDS = [
+        'pos_enabled' => ['pos_enabled', false],
+        'pos_layout' => ['pos_layout', 'classic'],
+        'receipt_printer_connector_type' => ['receipt_printer_connector_type', ''],
+        'receipt_printer_connector_descriptor' => ['receipt_printer_connector_descriptor', ''],
+        'cash_register_available' => ['cash_register_available', false],
+        'cash_register_track_cash_book' => ['cash_register_track_cash_book', ''],
+        'cash_register_amount' => ['cash_register_amount', 0],
+        'pos_auto_print_receipt' => ['pos_auto_print_receipt', true],
+        'pos_auto_print_other_orders' => ['pos_auto_print_other_orders', false],
+        'pos_allow_proforma' => ['pos_allow_proforma', false],
+    ];
+
     public function mount(): void
     {
-        $formData = [];
-        $formData["cash_register_available"] = Customsetting::get('cash_register_available', null, false);
-        $formData["receipt_printer_connector_type"] = Customsetting::get('receipt_printer_connector_type', null, '');
-        $formData["receipt_printer_connector_descriptor"] = Customsetting::get('receipt_printer_connector_descriptor', null, '');
-        $formData["cash_register_track_cash_book"] = Customsetting::get('cash_register_track_cash_book', null, '');
-        $formData["cash_register_amount"] = Customsetting::get('cash_register_amount', null, 0);
-        $formData["pos_auto_print_receipt"] = Customsetting::get('pos_auto_print_receipt', null, true);
-        $formData["pos_fulfillment_status_after_payment"] = POSHelper::fulfillmentStatusAfterPayment();
-        $formData["pos_auto_print_other_orders"] = Customsetting::get('pos_auto_print_other_orders', null, false);
-        $formData["pos_allow_proforma"] = Customsetting::get('pos_allow_proforma', null, false);
-        $formData["pos_enabled"] = Customsetting::get('pos_enabled', null, false);
-        $formData["pos_site_id"] = Customsetting::get('pos_site_id', Sites::getFirstSite()['id'], '');
-        $formData["pos_layout"] = Customsetting::get('pos_layout', null, 'classic');
+        $formData = PerSiteSettings::load(self::SITE_FIELDS);
+
+        foreach (Sites::getSites() as $site) {
+            $formData[PerSiteSettings::field('pos_fulfillment_status_after_payment', $site['id'])] = POSHelper::fulfillmentStatusAfterPayment($site['id']);
+        }
+
+        $formData['pos_site_id'] = Customsetting::get('pos_site_id', Sites::getFirstSite()['id'], '');
 
         $this->form->fill($formData);
     }
 
     public function form(Schema $schema): Schema
     {
-        $newSchema = [
-            TextEntry::make("POS instellingen voor")
-                ->label(__('POS instellingen'))
-                ->columnSpanFull(),
-            Toggle::make("pos_enabled")
-                ->reactive()
-                ->label(__('POS activeren')),
-            Select::make("pos_site_id")
-                ->label(__('Site van de kassa'))
-                ->helperText(__('De kassa verkoopt voor deze site: producten, prijzen, voorraad, betaalmethodes en bestellingen. Leeg: de site van het domein waarop de kassa open staat.'))
-                ->options(collect(Sites::getSites())->pluck('name', 'id')->all())
-                ->placeholder(__('Volgt het domein'))
-                ->visible(fn (Get $get) => Sites::getAmountOfSites() > 1 && $get("pos_enabled")),
-            Select::make("pos_layout")
-                ->label(__('Kassa-layout'))
-                ->helperText(__('Klassiek = de bestaande indeling. Modern = de nieuwe, opgeschoonde indeling.'))
-                ->options([
-                    'classic' => __('Klassiek'),
-                    'modern' => __('Modern (nieuw)'),
-                ])
-                ->default('classic')
-                ->selectablePlaceholder(false)
-                ->native(false)
-                ->visible(fn (Get $get) => $get("pos_enabled")),
-            Select::make("receipt_printer_connector_type")
-                ->options([
-                    'cups' => __('cups'),
-                    'network' => __('network'),
-                    'windows' => __('windows'),
-                ])
-                ->reactive()
-                ->visible(fn (Get $get) => $get("pos_enabled"))
-                ->label(__('Bonnen printer connectie type')),
-            TextInput::make("receipt_printer_connector_descriptor")
-                ->label(__('Naam van de printer'))
-                ->visible(fn (Get $get) => $get("pos_enabled"))
-                ->required(fn (Get $get) => $get("receipt_printer_connector_type")),
-            Toggle::make("cash_register_available")
-                ->reactive()
-                ->visible(fn (Get $get) => $get("pos_enabled"))
-                ->label(__('Kassa beschikbaar')),
-            Toggle::make("cash_register_track_cash_book")
-                ->label(__('Kasboek bijhouden'))
-                ->reactive()
-                ->visible(fn (Get $get) => $get("pos_enabled") && $get("cash_register_available")),
-            TextInput::make("cash_register_amount")
-                ->label(__('Bedrag in de kassa'))
-                ->required()
-                ->numeric()
-                ->prefix('€')
-                ->minValue(0)
-                ->maxValue(100000)
-                ->visible(fn (Get $get) => $get("pos_enabled") && $get("cash_register_track_cash_book")),
-            Toggle::make("pos_auto_print_receipt")
-                ->label(__('Automatisch een bon printen na een bestelling'))
-                ->visible(fn (Get $get) => $get("pos_enabled"))
-                ->reactive(),
-            Toggle::make("pos_auto_print_other_orders")
-                ->label(__('Automatisch een bon printen bestellingen buiten de kassa om'))
-                ->visible(fn (Get $get) => $get("pos_enabled"))
-                ->reactive(),
-            Select::make("pos_fulfillment_status_after_payment")
-                ->label(__('Fulfilmentstatus na betaling'))
-                ->helperText(__('De status die een betaalde kassabestelling krijgt. Kies Niet afgehandeld als kassabestellingen via de gewone afhandeling lopen.'))
-                ->options(fn () => array_map(fn (string $label) => __($label), Orders::getFulfillmentStatusses()))
-                ->selectablePlaceholder(false)
-                ->required(fn (Get $get) => $get("pos_enabled"))
-                ->visible(fn (Get $get) => $get("pos_enabled")),
-            Toggle::make("pos_allow_proforma")
-                ->label(__('Proforma vanuit POS toestaan'))
-                ->visible(fn (Get $get) => $get("pos_enabled"))
-                ->reactive(),
-        ];
+        $tabs = PerSiteSettings::tabs(function (array $site): array {
+            $sid = $site['id'];
+            $f = fn (string $name) => PerSiteSettings::field($name, $sid);
+
+            return [
+                TextEntry::make("POS instellingen voor {$sid}")
+                    ->label(__('POS instellingen'))
+                    ->columnSpanFull(),
+                Toggle::make($f('pos_enabled'))
+                    ->reactive()
+                    ->label(__('POS activeren')),
+                Select::make($f('pos_layout'))
+                    ->label(__('Kassa-layout'))
+                    ->helperText(__('Klassiek = de bestaande indeling. Modern = de nieuwe, opgeschoonde indeling.'))
+                    ->options([
+                        'classic' => __('Klassiek'),
+                        'modern' => __('Modern (nieuw)'),
+                    ])
+                    ->default('classic')
+                    ->selectablePlaceholder(false)
+                    ->native(false)
+                    ->visible(fn (Get $get) => $get($f('pos_enabled'))),
+                Select::make($f('receipt_printer_connector_type'))
+                    ->options([
+                        'cups' => __('cups'),
+                        'network' => __('network'),
+                        'windows' => __('windows'),
+                    ])
+                    ->reactive()
+                    ->visible(fn (Get $get) => $get($f('pos_enabled')))
+                    ->label(__('Bonnen printer connectie type')),
+                TextInput::make($f('receipt_printer_connector_descriptor'))
+                    ->label(__('Naam van de printer'))
+                    ->visible(fn (Get $get) => $get($f('pos_enabled')))
+                    ->required(fn (Get $get) => $get($f('receipt_printer_connector_type'))),
+                Toggle::make($f('cash_register_available'))
+                    ->reactive()
+                    ->visible(fn (Get $get) => $get($f('pos_enabled')))
+                    ->label(__('Kassa beschikbaar')),
+                Toggle::make($f('cash_register_track_cash_book'))
+                    ->label(__('Kasboek bijhouden'))
+                    ->reactive()
+                    ->visible(fn (Get $get) => $get($f('pos_enabled')) && $get($f('cash_register_available'))),
+                TextInput::make($f('cash_register_amount'))
+                    ->label(__('Bedrag in de kassa'))
+                    ->required()
+                    ->numeric()
+                    ->prefix('€')
+                    ->minValue(0)
+                    ->maxValue(100000)
+                    ->visible(fn (Get $get) => $get($f('pos_enabled')) && $get($f('cash_register_track_cash_book'))),
+                Toggle::make($f('pos_auto_print_receipt'))
+                    ->label(__('Automatisch een bon printen na een bestelling'))
+                    ->visible(fn (Get $get) => $get($f('pos_enabled')))
+                    ->reactive(),
+                Toggle::make($f('pos_auto_print_other_orders'))
+                    ->label(__('Automatisch een bon printen bestellingen buiten de kassa om'))
+                    ->visible(fn (Get $get) => $get($f('pos_enabled')))
+                    ->reactive(),
+                Select::make($f('pos_fulfillment_status_after_payment'))
+                    ->label(__('Fulfilmentstatus na betaling'))
+                    ->helperText(__('De status die een betaalde kassabestelling krijgt. Kies Niet afgehandeld als kassabestellingen via de gewone afhandeling lopen.'))
+                    ->options(fn () => array_map(fn (string $label) => __($label), Orders::getFulfillmentStatusses()))
+                    ->selectablePlaceholder(false)
+                    ->required(fn (Get $get) => $get($f('pos_enabled')))
+                    ->visible(fn (Get $get) => $get($f('pos_enabled'))),
+                Toggle::make($f('pos_allow_proforma'))
+                    ->label(__('Proforma vanuit POS toestaan'))
+                    ->visible(fn (Get $get) => $get($f('pos_enabled')))
+                    ->reactive(),
+            ];
+        });
 
         return $schema->schema([
-            Section::make($newSchema)->columnSpanFull()
-                ->columns(2),
+            Select::make('pos_site_id')
+                ->label(__('Site van de kassa'))
+                ->helperText(__('De kassa verkoopt voor deze site: producten, prijzen, voorraad, betaalmethodes en bestellingen. Leeg: de site van het domein waarop de kassa open staat. Geldt voor de hele installatie.'))
+                ->options(collect(Sites::getSites())->pluck('name', 'id')->all())
+                ->placeholder(__('Volgt het domein'))
+                ->visible(fn () => Sites::getAmountOfSites() > 1)
+                ->columnSpanFull(),
+            $tabs,
         ])->statePath('data');
     }
 
@@ -186,30 +204,40 @@ class POSSettingsPage extends Page
 
     public function submit()
     {
-        $sites = Sites::getSites();
-
-        // Geldt voor de installatie; staat op de eerste site, zoals de IP-lijst.
-        Customsetting::set('pos_site_id', (string) ($this->form->getState()["pos_site_id"] ?? ''), Sites::getFirstSite()['id']);
-
-        foreach ($sites as $site) {
-            if ($this->form->getState()["pos_enabled"]) {
-                Customsetting::set('cash_register_available', $this->form->getState()["cash_register_available"] ?? false, $site['id']);
-                Customsetting::set('cash_register_track_cash_book', $this->form->getState()["cash_register_track_cash_book"] ?? false, $site['id']);
-                Customsetting::set('cash_register_amount', $this->form->getState()["cash_register_amount"] ?? 0, $site['id']);
-                Customsetting::set('receipt_printer_connector_type', $this->form->getState()["receipt_printer_connector_type"] ?? '', $site['id']);
-                Customsetting::set('receipt_printer_connector_descriptor', $this->form->getState()["receipt_printer_connector_descriptor"] ?? '', $site['id']);
-                Customsetting::set('pos_auto_print_receipt', $this->form->getState()["pos_auto_print_receipt"] ?? false, $site['id']);
-                Customsetting::set('pos_fulfillment_status_after_payment', $this->form->getState()["pos_fulfillment_status_after_payment"] ?? 'handled', $site['id']);
-                Customsetting::set('pos_auto_print_other_orders', $this->form->getState()["pos_auto_print_other_orders"] ?? false, $site['id']);
-                Customsetting::set('pos_allow_proforma', $this->form->getState()["pos_allow_proforma"] ?? false, $site['id']);
-                Customsetting::set('pos_layout', $this->form->getState()["pos_layout"] ?? 'classic', $site['id']);
-            }
-            Customsetting::set('pos_enabled', $this->form->getState()["pos_enabled"], $site['id']);
-        }
+        static::store($this->form->getState());
 
         Notification::make()
             ->title(__('De POS instellingen zijn opgeslagen'))
             ->success()
             ->send();
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    public static function store(array $state): void
+    {
+        // Geldt voor de installatie; staat op de eerste site, zoals de IP-lijst.
+        Customsetting::set('pos_site_id', (string) ($state['pos_site_id'] ?? ''), Sites::getFirstSite()['id']);
+
+        foreach (Sites::getSites() as $site) {
+            $sid = $site['id'];
+            $value = fn (string $name) => $state[PerSiteSettings::field($name, $sid)] ?? null;
+
+            if ($value('pos_enabled')) {
+                Customsetting::set('cash_register_available', (bool) $value('cash_register_available'), $sid);
+                Customsetting::set('cash_register_track_cash_book', (bool) $value('cash_register_track_cash_book'), $sid);
+                Customsetting::set('cash_register_amount', $value('cash_register_amount') ?? 0, $sid);
+                Customsetting::set('receipt_printer_connector_type', $value('receipt_printer_connector_type') ?? '', $sid);
+                Customsetting::set('receipt_printer_connector_descriptor', $value('receipt_printer_connector_descriptor') ?? '', $sid);
+                Customsetting::set('pos_auto_print_receipt', (bool) $value('pos_auto_print_receipt'), $sid);
+                Customsetting::set('pos_fulfillment_status_after_payment', $value('pos_fulfillment_status_after_payment') ?? 'handled', $sid);
+                Customsetting::set('pos_auto_print_other_orders', (bool) $value('pos_auto_print_other_orders'), $sid);
+                Customsetting::set('pos_allow_proforma', (bool) $value('pos_allow_proforma'), $sid);
+                Customsetting::set('pos_layout', $value('pos_layout') ?? 'classic', $sid);
+            }
+
+            Customsetting::set('pos_enabled', (bool) $value('pos_enabled'), $sid);
+        }
     }
 }

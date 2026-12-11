@@ -63,7 +63,7 @@ class OrderHandledMail extends Mailable
         }
 
         if ($reviewUrl === '') {
-            $picked = $this->flowStep->flow?->pickReviewUrl();
+            $picked = $this->flowStep->flow?->pickReviewUrl($this->order->site_id);
             $reviewUrl = (string) ($picked['url'] ?? '');
 
             // Backfill: enrollment bestond maar had nog geen chosen_review_url

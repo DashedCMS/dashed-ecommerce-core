@@ -2214,7 +2214,7 @@ class PointOfSaleApiController extends Controller
                 freeShippingReversalAmount: $reversal
             );
 
-            if (Customsetting::get('pos_auto_print_receipt', null, true)) {
+            if (Customsetting::get('pos_auto_print_receipt', $order->site_id, true)) {
                 try {
                     $order->printReceipt();
                 } catch (\Exception $e) {

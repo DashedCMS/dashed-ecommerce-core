@@ -19,20 +19,20 @@ class POSHelper
      * bij het bijwerken op Afgehandeld terechtkomt. Een status die niet meer
      * bestaat telt als geen keuze.
      */
-    public static function fulfillmentStatusAfterPayment(): string
+    public static function fulfillmentStatusAfterPayment(?string $siteId = null): string
     {
-        $status = Customsetting::get('pos_fulfillment_status_after_payment');
+        $status = Customsetting::get('pos_fulfillment_status_after_payment', $siteId);
 
         if (is_string($status) && array_key_exists($status, Orders::getFulfillmentStatusses())) {
             return $status;
         }
 
-        return Customsetting::get('pos_auto_handle_orders', null, true) ? 'handled' : 'unhandled';
+        return Customsetting::get('pos_auto_handle_orders', $siteId, true) ? 'handled' : 'unhandled';
     }
 
     public static function finishPaidOrder(Order $order, POSCart $posCart, string $orderStatus = 'paid', ?string $fulfillmentStatus = null): array
     {
-        $fulfillmentStatus ??= self::fulfillmentStatusAfterPayment();
+        $fulfillmentStatus ??= self::fulfillmentStatusAfterPayment($order->site_id);
 
         $order->refresh();
 
@@ -78,7 +78,7 @@ class POSHelper
             $posCart->status = 'finished';
             $posCart->save();
 
-            if (Customsetting::get('pos_auto_print_receipt', null, true)) {
+            if (Customsetting::get('pos_auto_print_receipt', $order->site_id, true)) {
                 // Geen sync printer-I/O meer: dispatch naar de queue zodat de
                 // POS-request direct terugkomt. Een redis worker print de bon
                 // binnen ~1s.

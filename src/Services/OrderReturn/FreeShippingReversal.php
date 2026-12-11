@@ -51,11 +51,11 @@ class FreeShippingReversal
 
     protected function calculate(Order $order, array $creditQuantities): ?FreeShippingReversalProposal
     {
-        if (! Customsetting::get('returns_charge_shipping_below_threshold', null, false)) {
+        if (! Customsetting::get('returns_charge_shipping_below_threshold', $order->site_id, false)) {
             return null;
         }
 
-        $from = Customsetting::get('returns_charge_shipping_from');
+        $from = Customsetting::get('returns_charge_shipping_from', $order->site_id);
         if (! $from || ! $order->created_at || $order->created_at->lt(Carbon::parse($from)->startOfDay())) {
             return null;
         }

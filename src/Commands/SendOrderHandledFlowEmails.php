@@ -62,17 +62,23 @@ class SendOrderHandledFlowEmails extends Command
         // niet in één run honderden mails de deur uit blazen (deliverability /
         // spam-risico). Met deze Customsetting > 0 verstuurt elke run maximaal
         // N mails; de rest wordt de volgende run opgepakt. 0 = geen limiet.
-        $maxSendsPerRun = (int) Customsetting::get('order_flow_max_sends_per_run', null, 0);
-        $sentThisRun = 0;
+        // De rem staat per site: de limiet van de site van de bestelling telt, en
+        // een site die zijn limiet haalt houdt de andere sites niet op.
+        $maxSendsBySite = [];
+        $sentBySite = [];
 
         foreach ($enrollments as $enrollment) {
+            $siteId = (string) ($enrollment->order?->site_id ?? '');
+            $maxSendsBySite[$siteId] ??= (int) Customsetting::get('order_flow_max_sends_per_run', $siteId ?: null, 0);
+            $maxSendsPerRun = $maxSendsBySite[$siteId];
+
+            if ($maxSendsPerRun > 0 && ($sentBySite[$siteId] ?? 0) >= $maxSendsPerRun) {
+                continue;
+            }
+
             try {
                 if ($this->processEnrollment($enrollment)) {
-                    $sentThisRun++;
-
-                    if ($maxSendsPerRun > 0 && $sentThisRun >= $maxSendsPerRun) {
-                        break;
-                    }
+                    $sentBySite[$siteId] = ($sentBySite[$siteId] ?? 0) + 1;
                 }
             } catch (Throwable $e) {
                 report($e);

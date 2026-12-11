@@ -50,6 +50,7 @@ class BackfillApiSubscriptionsJob implements ShouldQueue
         public int $batchSize = 50,
         public array $orderOrigins = [],
         ?int $startedByUserId = null,
+        public ?string $siteId = null,
     ) {
         $this->startedByUserId = $startedByUserId;
         $this->batchSize = max(1, min(500, $this->batchSize));
@@ -57,7 +58,7 @@ class BackfillApiSubscriptionsJob implements ShouldQueue
 
     public function handle(): void
     {
-        $configuredApis = collect(Customsetting::get('apis', null, []) ?? [])
+        $configuredApis = collect(Customsetting::get('apis', $this->siteId, []) ?? [])
             ->filter(fn ($api) => is_array($api) && ! empty($api['class']) && class_exists($api['class']))
             ->filter(fn ($api) => empty($this->apiClasses) || in_array($api['class'], $this->apiClasses, true))
             ->values()
@@ -176,6 +177,11 @@ class BackfillApiSubscriptionsJob implements ShouldQueue
             $query->where(function ($q) {
                 $q->whereNull('order_origin')->orWhere('order_origin', '!=', 'Bol');
             });
+        }
+
+        // De APIs staan per site ingesteld: alleen de bestellingen van die site.
+        if ($this->siteId && Schema::hasColumn('dashed__orders', 'site_id')) {
+            $query->where('site_id', $this->siteId);
         }
 
         if ($this->onlyMarketing && Schema::hasColumn('dashed__orders', 'marketing')) {

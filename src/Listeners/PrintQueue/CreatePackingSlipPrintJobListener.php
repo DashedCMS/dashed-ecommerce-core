@@ -29,7 +29,7 @@ class CreatePackingSlipPrintJobListener implements ShouldQueue
      */
     public function handle(OrderMarkedAsPaidEvent $event): void
     {
-        if (! (bool) Customsetting::get('print_queue.auto_print_on_new_order', null, null)) {
+        if (! (bool) Customsetting::get('print_queue.auto_print_on_new_order', $event->order->site_id, null)) {
             return;
         }
 

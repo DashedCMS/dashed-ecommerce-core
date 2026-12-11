@@ -58,10 +58,13 @@ class OrderPayment extends Model
         });
 
         static::created(function ($orderPayment) {
-            if (Customsetting::get('cash_register_available', null, false) && Customsetting::get('cash_register_track_cash_book', null, '') && ($orderPayment->paymentMethod->is_cash_payment ?? false)) {
-                $cashRegisterAmount = Customsetting::get('cash_register_amount', null, 0);
+            // De kassalade hoort bij de site van de bestelling, niet bij de actieve site.
+            $siteId = $orderPayment->order?->site_id;
+
+            if (Customsetting::get('cash_register_available', $siteId, false) && Customsetting::get('cash_register_track_cash_book', $siteId, '') && ($orderPayment->paymentMethod->is_cash_payment ?? false)) {
+                $cashRegisterAmount = Customsetting::get('cash_register_amount', $siteId, 0);
                 $cashRegisterAmount = $cashRegisterAmount + $orderPayment->amount;
-                Customsetting::set('cash_register_amount', $cashRegisterAmount);
+                Customsetting::set('cash_register_amount', $cashRegisterAmount, $siteId);
             }
         });
     }

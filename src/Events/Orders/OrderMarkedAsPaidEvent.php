@@ -35,12 +35,12 @@ class OrderMarkedAsPaidEvent
         $orderLog->tag = 'order.marked_as_paid_event.dispatched';
         $orderLog->save();
 
-        $printReceiptFromOrder = Customsetting::get('pos_auto_print_other_orders', null, false);
+        $printReceiptFromOrder = Customsetting::get('pos_auto_print_other_orders', $order->site_id, false);
         if ($printReceiptFromOrder && $order->order_origin != 'pos') {
             $this->order->printReceipt(channel: \Dashed\DashedEcommerceCore\Models\PrintJob::CHANNEL_AUTOMATIC);
         }
 
-        $apis = Customsetting::get('apis', null, []) ?? [];
+        $apis = Customsetting::get('apis', $order->site_id, []) ?? [];
         // Bol.com-bestellingen mogen nooit in marketing-/nieuwsbrief-API's (Laposta
         // e.d.) belanden, ook niet via sync_always.
         $isBolOrder = (string) ($order->order_origin ?? '') === 'Bol';

@@ -2619,8 +2619,8 @@ class Order extends Model
         // Init printer
         $printer = new ReceiptPrinter();
         $printer->init(
-            Customsetting::get('receipt_printer_connector_type'),
-            Customsetting::get('receipt_printer_connector_descriptor')
+            Customsetting::get('receipt_printer_connector_type', $this->site_id),
+            Customsetting::get('receipt_printer_connector_descriptor', $this->site_id)
         );
 
         $printer->setStore($store_name, $store_address, $store_phone, $store_email, $store_website);
@@ -2629,7 +2629,7 @@ class Order extends Model
         $printer->setLogo(public_path('/receipts/logo/logo.png'));
         $printer->printReceipt($isCopy);
 
-        $this->logDirectPrint($isCopy ? 'Kassabon (kopie)' : 'Kassabon', Customsetting::get('receipt_printer_connector_descriptor'), $channel ?? PrintJob::CHANNEL_POS);
+        $this->logDirectPrint($isCopy ? 'Kassabon (kopie)' : 'Kassabon', Customsetting::get('receipt_printer_connector_descriptor', $this->site_id), $channel ?? PrintJob::CHANNEL_POS);
     }
 
     /**

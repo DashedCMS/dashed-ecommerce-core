@@ -100,16 +100,17 @@ class OrderHandledFlow extends Model
      * willekeurige trekking. Valt terug op de globale Customsetting
      * 'order_handled_flow_review_url' wanneer geen URLs zijn ingesteld.
      *
+     * @param  string|null  $siteId  de site van de bestelling, voor de fallback-URL
      * @return array{label: ?string, url: string}|null
      */
-    public function pickReviewUrl(): ?array
+    public function pickReviewUrl(?string $siteId = null): ?array
     {
         $urls = collect($this->review_urls ?? [])
             ->filter(fn ($entry) => is_array($entry) && ! empty($entry['url']))
             ->values();
 
         if ($urls->isEmpty()) {
-            $fallback = (string) (\Dashed\DashedCore\Models\Customsetting::get('order_handled_flow_review_url') ?: '');
+            $fallback = (string) (\Dashed\DashedCore\Models\Customsetting::get('order_handled_flow_review_url', $siteId) ?: '');
             if ($fallback === '') {
                 return null;
             }

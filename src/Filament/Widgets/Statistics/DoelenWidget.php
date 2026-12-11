@@ -26,7 +26,9 @@ class DoelenWidget extends Widget
         foreach (self::PERIODS as $key => $label) {
             [$start, $end] = $this->range($key);
 
+            // Het doel staat per site, dus ook de omzet is die van de actieve site.
             $paid = Order::whereBetween('created_at', [$start, $end])
+                ->thisSite()
                 ->countsAsRevenue()
                 ->toBase()
                 ->selectRaw('COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue')

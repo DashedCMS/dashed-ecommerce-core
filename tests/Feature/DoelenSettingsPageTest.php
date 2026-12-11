@@ -10,14 +10,14 @@ it('persists revenue and orders targets for all periods', function () {
 
     Livewire::test(DoelenSettingsPage::class)
         ->fillForm([
-            'revenue_target_today' => 500,
-            'orders_target_today' => 10,
-            'revenue_target_week' => 3000,
-            'orders_target_week' => 60,
-            'revenue_target_month' => 12000,
-            'orders_target_month' => 240,
-            'revenue_target_year' => 150000,
-            'orders_target_year' => 3000,
+            'revenue_target_today_site' => 500,
+            'orders_target_today_site' => 10,
+            'revenue_target_week_site' => 3000,
+            'orders_target_week_site' => 60,
+            'revenue_target_month_site' => 12000,
+            'orders_target_month_site' => 240,
+            'revenue_target_year_site' => 150000,
+            'orders_target_year_site' => 3000,
         ])
         ->call('submit');
 
@@ -32,10 +32,10 @@ it('loads existing targets into the form and treats empty as zero', function () 
     Customsetting::set('dashboard_revenue_target_month', 9999, 'site');
 
     Livewire::test(DoelenSettingsPage::class)
-        ->assertFormSet(['revenue_target_month' => 9999.0]);
+        ->assertFormSet(['revenue_target_month_site' => 9999.0]);
 
     Livewire::test(DoelenSettingsPage::class)
-        ->fillForm(['revenue_target_month' => null])
+        ->fillForm(['revenue_target_month_site' => null])
         ->call('submit');
 
     expect((float) Customsetting::get('dashboard_revenue_target_month'))->toBe(0.0);

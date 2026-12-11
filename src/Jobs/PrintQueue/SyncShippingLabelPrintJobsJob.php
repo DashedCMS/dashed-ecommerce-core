@@ -7,7 +7,9 @@ namespace Dashed\DashedEcommerceCore\Jobs\PrintQueue;
 use Illuminate\Bus\Queueable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
+use Dashed\DashedCore\Classes\Sites;
 use Dashed\DashedCore\Models\Customsetting;
+use Dashed\DashedEcommerceCore\Models\Order;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Dashed\DashedEcommerceCore\Models\PrintJob;
@@ -33,24 +35,44 @@ class SyncShippingLabelPrintJobsJob implements ShouldQueue
     public static function hasWork(): bool
     {
         return rescue(
-            fn () => (bool) Customsetting::get('print_queue.auto_print_label_on_generated', null, null),
+            fn () => ! empty(self::enabledSiteIds()),
             true,
             false,
         );
     }
 
+    /**
+     * De sites waar labels automatisch geprint worden.
+     *
+     * @return array<int, string>
+     */
+    public static function enabledSiteIds(): array
+    {
+        return collect(Sites::getSites())
+            ->pluck('id')
+            ->filter(fn ($siteId) => (bool) Customsetting::get('print_queue.auto_print_label_on_generated', (string) $siteId, null))
+            ->map(fn ($siteId) => (string) $siteId)
+            ->values()
+            ->all();
+    }
+
     public function handle(): void
     {
-        if (! (bool) Customsetting::get('print_queue.auto_print_label_on_generated', null, null)) {
+        $siteIds = self::enabledSiteIds();
+
+        if ($siteIds === []) {
             return;
         }
 
         foreach ($this->labelSources() as $sourceModel) {
-            $this->syncSource($sourceModel);
+            $this->syncSource($sourceModel, $siteIds);
         }
     }
 
-    private function syncSource(string $sourceModel): void
+    /**
+     * @param  array<int, string>  $siteIds  alleen labels van bestellingen van deze sites
+     */
+    private function syncSource(string $sourceModel, array $siteIds): void
     {
         $sourceTable = (new $sourceModel())->getTable();
 
@@ -65,6 +87,8 @@ class SyncShippingLabelPrintJobsJob implements ShouldQueue
         $sourceModel::query()
             ->whereNotNull('shipment_id')
             ->where('created_at', '>=', now()->subDays(2))
+            // De instelling staat per site: alleen labels van bestellingen van een site met automatisch printen.
+            ->whereIn('order_id', Order::query()->whereIn('site_id', $siteIds)->select('id'))
             // Per rij in het venster, dus zonder alle oude printable_ids te laden.
             ->whereNotExists(
                 PrintJob::query()

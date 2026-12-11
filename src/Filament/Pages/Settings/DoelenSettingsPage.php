@@ -12,6 +12,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Contracts\HasSchemas;
 use Dashed\DashedCore\Models\Customsetting;
+use Dashed\DashedEcommerceCore\Classes\PerSiteSettings;
 use Dashed\DashedCore\Traits\HasSettingsPermission;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 
@@ -41,11 +42,13 @@ class DoelenSettingsPage extends Page implements HasSchemas
     public function mount(): void
     {
         $formData = [];
-        foreach (array_keys(self::PERIODS) as $key) {
-            $revenue = (float) Customsetting::get('dashboard_revenue_target_' . $key);
-            $orders = (int) Customsetting::get('dashboard_orders_target_' . $key);
-            $formData['revenue_target_' . $key] = $revenue > 0 ? $revenue : null;
-            $formData['orders_target_' . $key] = $orders > 0 ? $orders : null;
+        foreach (Sites::getSites() as $site) {
+            foreach (array_keys(self::PERIODS) as $key) {
+                $revenue = (float) Customsetting::get('dashboard_revenue_target_' . $key, $site['id']);
+                $orders = (int) Customsetting::get('dashboard_orders_target_' . $key, $site['id']);
+                $formData[PerSiteSettings::field('revenue_target_' . $key, $site['id'])] = $revenue > 0 ? $revenue : null;
+                $formData[PerSiteSettings::field('orders_target_' . $key, $site['id'])] = $orders > 0 ? $orders : null;
+            }
         }
 
         $this->form->fill($formData);
@@ -53,41 +56,52 @@ class DoelenSettingsPage extends Page implements HasSchemas
 
     public function form(Schema $schema): Schema
     {
-        $sections = [];
-        foreach (self::PERIODS as $key => $label) {
-            $sections[] = Section::make($label)
-                ->description(__('Laat leeg of 0 voor geen doel.'))
-                ->columns(2)
-                ->schema([
-                    TextInput::make('revenue_target_' . $key)
-                        ->label(__('Omzetdoel (€)'))
-                        ->numeric()
-                        ->minValue(0)
-                        ->prefix('€'),
-                    TextInput::make('orders_target_' . $key)
-                        ->label(__('Bestellingsdoel (aantal)'))
-                        ->numeric()
-                        ->minValue(0)
-                        ->integer(),
-                ]);
-        }
+        $tabs = PerSiteSettings::tabs(function (array $site): array {
+            $sections = [];
+            foreach (self::PERIODS as $key => $label) {
+                $sections[] = Section::make($label)
+                    ->columnSpanFull()
+                    ->description(__('Laat leeg of 0 voor geen doel.'))
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make(PerSiteSettings::field('revenue_target_' . $key, $site['id']))
+                            ->label(__('Omzetdoel (€)'))
+                            ->numeric()
+                            ->minValue(0)
+                            ->prefix('€'),
+                        TextInput::make(PerSiteSettings::field('orders_target_' . $key, $site['id']))
+                            ->label(__('Bestellingsdoel (aantal)'))
+                            ->numeric()
+                            ->minValue(0)
+                            ->integer(),
+                    ]);
+            }
 
-        return $schema->schema($sections)->statePath('data');
+            return $sections;
+        });
+
+        return $schema->schema([$tabs])->statePath('data');
     }
 
     public function submit(): void
     {
-        $formData = $this->form->getState();
-
-        foreach (Sites::getSites() as $site) {
-            foreach (array_keys(self::PERIODS) as $key) {
-                Customsetting::set('dashboard_revenue_target_' . $key, (float) ($formData['revenue_target_' . $key] ?? 0), $site['id']);
-                Customsetting::set('dashboard_orders_target_' . $key, (int) ($formData['orders_target_' . $key] ?? 0), $site['id']);
-            }
-        }
+        static::store($this->form->getState());
 
         Notification::make()->title(__('Verkoopdoelen opgeslagen'))->success()->send();
 
         redirect(DoelenSettingsPage::getUrl());
+    }
+
+    /**
+     * @param  array<string, mixed>  $formData
+     */
+    public static function store(array $formData, ?array $sites = null): void
+    {
+        foreach ($sites ?? Sites::getSites() as $site) {
+            foreach (array_keys(self::PERIODS) as $key) {
+                Customsetting::set('dashboard_revenue_target_' . $key, (float) ($formData[PerSiteSettings::field('revenue_target_' . $key, $site['id'])] ?? 0), $site['id']);
+                Customsetting::set('dashboard_orders_target_' . $key, (int) ($formData[PerSiteSettings::field('orders_target_' . $key, $site['id'])] ?? 0), $site['id']);
+            }
+        }
     }
 }

@@ -21,7 +21,7 @@ it('pos_allow_proforma is wired into the POSSettingsPage form schema', function 
     // assertFormSet verifies the component key is present and bound correctly -
     // a source-string check would pass even if the field were commented out.
     Livewire::test(POSSettingsPage::class)
-        ->assertFormSet(['pos_allow_proforma' => false]);
+        ->assertFormSet(['pos_allow_proforma_site' => false]);
 });
 
 it('submit persists pos_allow_proforma when pos_enabled is true', function () {
@@ -29,8 +29,8 @@ it('submit persists pos_allow_proforma when pos_enabled is true', function () {
 
     Livewire::test(POSSettingsPage::class)
         ->fillForm([
-            'pos_enabled' => true,
-            'pos_allow_proforma' => true,
+            'pos_enabled_site' => true,
+            'pos_allow_proforma_site' => true,
         ])
         ->call('submit');
 
