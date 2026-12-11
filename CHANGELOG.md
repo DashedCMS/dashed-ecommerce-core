@@ -2,6 +2,11 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.249.1 - 2026-12-11
+
+### Fixed
+- Labels downloaden/aanmaken, track & trace en prioriteit wijzigen wijzen een order niet meer toe aan wie dat deed (bulk labels maakten iemand inpakker van tientallen orders). Migratie bepaalt bestaande toewijzingen opnieuw, handmatige toewijzingen blijven staan.
+
 ## v4.249.0 - 2026-12-11
 
 ### Added
