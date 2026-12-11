@@ -29,6 +29,13 @@ class OpenOrderProductController extends Controller
     private const COST_SKUS = ['shipping_costs', 'payment_costs'];
     private const OPEN_STATUSES = ['unhandled', 'in_treatment'];
 
+    /** Klantkolommen op de order (verzend- en factuuradres) waarop het zoekveld ook zoekt. */
+    private const CUSTOMER_SEARCH_COLUMNS = [
+        'o.first_name', 'o.last_name', 'o.email', 'o.phone_number', 'o.company_name',
+        'o.city', 'o.zip_code',
+        'o.invoice_first_name', 'o.invoice_last_name', 'o.invoice_city', 'o.invoice_zip_code',
+    ];
+
     /**
      * Groepssleutel per product, gelijk aan OpenOrderProductResource::PRODUCT_KEY_SQL:
      * het catalogus-product, of voor losse regels zonder product SKU + naam. Niet
@@ -188,7 +195,16 @@ class OpenOrderProductController extends Controller
             $request->boolean('on_hold') ? $query->whereNotNull('o.on_hold_at') : $query->whereNull('o.on_hold_at');
         }
 
-        SmartSearch::apply($query, $request->query('search'), ['op.name', 'o.invoice_id', DB::raw(OrderProduct::extrasSearchSql('op.product_extras'))]);
+        // Zoeken op product (naam, opties), factuurnummer en klant (naam, e-mail, telefoon,
+        // bedrijf, plaats en postcode van verzend- en factuuradres). SmartSearch laat elk
+        // woord ergens matchen en alle woorden samen (AND), dus "jan jansen" vindt voornaam
+        // Jan + achternaam Jansen zonder samengestelde expressie.
+        SmartSearch::apply($query, $request->query('search'), [
+            'op.name',
+            'o.invoice_id',
+            DB::raw(OrderProduct::extrasSearchSql('op.product_extras')),
+            ...self::CUSTOMER_SEARCH_COLUMNS,
+        ]);
 
         return $query;
     }
