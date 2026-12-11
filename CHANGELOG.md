@@ -2,6 +2,11 @@
 
 All notable changes to `Dashed Ecommerce Core` will be documented in this file.
 
+## v4.247.2 - 2026-12-11
+
+### Fixed
+- Labels downloaden/aanmaken, track & trace en prioriteit wijzigen wijzen een order niet meer toe aan wie dat deed (bulk labels maakten iemand inpakker van tientallen orders). Migratie bepaalt bestaande toewijzingen opnieuw, handmatige toewijzingen blijven staan.
+
 ## v4.247.1 - 2026-12-10
 
 - Productfeed (`ProductFeedResource`, dus Channable, Pinterest en andere feeds die `dashed__product_feed_data` lezen): `link` is nu de eigen URL van de variant (`getUrl(null, true)`). Bij een productgroep met `only_show_parent_product` gaf de feed de URL van de groep, waardoor tientallen varianten één link deelden. De website zelf verandert niet. Na het updaten moeten de feedrijen opnieuw gebouwd worden (`UpdateProductInformationJob`).

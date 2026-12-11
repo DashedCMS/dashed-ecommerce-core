@@ -36,6 +36,15 @@ class OrderAssignment
         // Een productregel als klaar (of niet klaar) markeren is productiewerk, geen order oppakken.
         'order.product.production-ready',
         'order.product.production-not-ready',
+        // Administratief werk (labels in bulk downloaden, track & trace, prioriteit) is geen inpakken.
+        // Wie een order echt inpakt wordt via de inpak-acties toegewezen (autoAssignCurrentUser).
+        'order.label.created',
+        'order.label.downloaded',
+        'order.label.deleted',
+        'order.label.requeued',
+        'order.track-and-trace.created',
+        'order.t&t.send',
+        'order.priority.changed',
     ];
 
     public static function assignFromLog(OrderLog $log): void
